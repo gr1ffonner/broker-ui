@@ -1,0 +1,47 @@
+info:
+  contact: {}
+  description: Go Platform API
+  title: Go Platform
+  version: "1.0"
+paths:
+  /api/v1/broker/test-connection:
+    post:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: connection tested successfully
+          schema:
+            type: string
+        "400":
+          description: invalid request body
+          schema:
+            type: string
+        "500":
+          description: internal server error
+          schema:
+            type: string
+      summary: Test connection
+      tags:
+      - Broker
+  /live:
+    get:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: ok
+          schema:
+            type: string
+        "500":
+          description: internal server error
+          schema:
+            type: string
+      summary: Health check
+      tags:
+      - Health
+swagger: "2.0"
