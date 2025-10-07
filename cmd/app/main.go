@@ -3,7 +3,10 @@ package main
 import (
 	_ "broker-ui/api" // Import Swagger docs
 	"broker-ui/internal/handlers"
+	kafkaProducer "broker-ui/internal/producers/kafka"
+	rabbitmqProducer "broker-ui/internal/producers/rabbitmq"
 	"broker-ui/internal/services/connection"
+	"broker-ui/internal/services/producer"
 	kafkaBroker "broker-ui/pkg/broker/kafka/broker"
 	natsBroker "broker-ui/pkg/broker/nats"
 	rabbitmqBroker "broker-ui/pkg/broker/rabbitmq"
@@ -59,16 +62,22 @@ func main() {
 
 	slog.Info("Rabbitmq client connected successfully")
 
+	rabbitmqProducer := rabbitmqProducer.NewProducer(rabbitmqClient.GetPublisher())
+
 	// Initialize Kafka infrastructure
 	kafkaClient := kafkaBroker.NewBroker([]string{cfg.KafkaDSN})
 	defer kafkaClient.Close()
 
 	slog.Info("Kafka client connected successfully")
 
+	kafkaProducer := kafkaProducer.NewProducer(ctx)
+	defer kafkaProducer.Close()
+
 	connectionService := connection.NewConnectionService(natsClient, rabbitmqClient, kafkaClient)
+	producerService := producer.NewProducerService(natsClient, rabbitmqProducer, kafkaProducer)
 
 	// Initialize handlers
-	handler := handlers.NewHandler(connectionService)
+	handler := handlers.NewHandler(connectionService, producerService)
 
 	// Create unified server first to get metrics
 	srv, err := server.NewServer(cfg, nil)

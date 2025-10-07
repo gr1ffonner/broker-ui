@@ -26,6 +26,28 @@ paths:
       summary: Test connection
       tags:
       - Broker
+  /api/v1/producer/publish-message:
+    post:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: message published successfully
+          schema:
+            type: string
+        "400":
+          description: invalid request body
+          schema:
+            type: string
+        "500":
+          description: failed to publish message
+          schema:
+            type: string
+      summary: Publish message
+      tags:
+      - Producer
   /live:
     get:
       consumes:

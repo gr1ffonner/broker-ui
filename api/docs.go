@@ -49,6 +49,40 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/producer/publish-message": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Producer"
+                ],
+                "summary": "Publish message",
+                "responses": {
+                    "200": {
+                        "description": "message published successfully",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "invalid request body",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "failed to publish message",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
         "/live": {
             "get": {
                 "consumes": [

@@ -34,6 +34,11 @@ func InitRouter(h *Handler) *mux.Router {
 		router.HandleFunc("/api/v1/broker/test-connection", h.TestConnection).Methods(http.MethodPost)
 	}
 
+	// Producer
+	{
+		router.HandleFunc("/api/v1/producer/publish-message", h.PublishMessage).Methods(http.MethodPost)
+	}
+
 	// Consumer
 
 	return router

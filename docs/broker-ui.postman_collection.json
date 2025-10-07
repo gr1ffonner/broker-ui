@@ -1,0 +1,271 @@
+{
+	"info": {
+		"_postman_id": "b6765e02-3a94-4129-9a80-810125cf6023",
+		"name": "broker-ui",
+		"schema": "https://schema.getpostman.com/json/collection/v2.0.0/collection.json",
+		"_exporter_id": "21804863"
+	},
+	"item": [
+		{
+			"name": "kafka test conn",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"dsn\":\"localhost:9093\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/broker/test-connection?broker=kafka",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"broker",
+						"test-connection"
+					],
+					"query": [
+						{
+							"key": "broker",
+							"value": "kafka"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "nats test conn",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"dsn\":\"localhost:4222\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/broker/test-connection?broker=nats",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"broker",
+						"test-connection"
+					],
+					"query": [
+						{
+							"key": "broker",
+							"value": "nats"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "rabbitmq test conn",
+			"request": {
+				"auth": {
+					"type": "noauth"
+				},
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"dsn\":\"amqp://guest:guest@localhost:5672/\"}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/broker/test-connection?broker=rabbitmq",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"broker",
+						"test-connection"
+					],
+					"query": [
+						{
+							"key": "broker",
+							"value": "rabbitmq"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "nats pub msg",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"identifier\": \"test\",\n    \"message\": {\n      \"data\": \"Hello from NATS\",\n      \"timestamp\": \"2025-10-07T10:00:00Z\"\n    }\n  }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/producer/publish-message?broker=nats",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"producer",
+						"publish-message"
+					],
+					"query": [
+						{
+							"key": "broker",
+							"value": "nats"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "rabbitmq pub msg",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"identifier\": \"test\",\n    \"routing_key\": \"test\",\n    \"message\": {\n      \"data\": \"Hello from RabbitMQ\",\n      \"timestamp\": \"2025-10-07T10:00:00Z\"\n    }\n  }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/producer/publish-message?broker=rabbitmq",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"producer",
+						"publish-message"
+					],
+					"query": [
+						{
+							"key": "broker",
+							"value": "rabbitmq"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "kafka pub msg",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"identifier\": \"test\",\n    \"message\": {\n      \"data\": \"Hello from Kafka\",\n      \"timestamp\": \"2025-10-07T10:00:00Z\"\n    }\n  }",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "http://localhost:8080/api/v1/producer/publish-message?broker=kafka",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "8080",
+					"path": [
+						"api",
+						"v1",
+						"producer",
+						"publish-message"
+					],
+					"query": [
+						{
+							"key": "broker",
+							"value": "kafka"
+						}
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

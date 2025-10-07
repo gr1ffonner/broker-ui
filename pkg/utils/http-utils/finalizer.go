@@ -8,26 +8,15 @@ import (
 	jsoniter "github.com/json-iterator/go"
 )
 
-type Status struct {
-	Status string `json:"status"`
-}
-
-type ErrorDetail struct {
-	Field   string `json:"field"`
-	Message string `json:"message"`
-}
-
-type ErrorResponse struct {
-	Status       int           `json:"status"`
-	Message      string        `json:"message"`
-	Details      []ErrorDetail `json:"details"`
-	LogTimestamp string        `json:"log_timestamp"`
-	RequestID    string        `json:"request_id"`
-}
-
 func WriteResponse(w http.ResponseWriter, status int, message string, err error, data interface{}) interface{} {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if err != nil {
+		if errResponse, ok := err.(*ErrorResponse); ok {
+			w.WriteHeader(errResponse.Status)
+			v, _ := jsoniter.Marshal(errResponse)
+			w.Write(v)
+			return err
+		}
 		errorResponse := ErrorResponse{
 			Status:       status,
 			Message:      message,
@@ -40,7 +29,7 @@ func WriteResponse(w http.ResponseWriter, status int, message string, err error,
 		v, _ := jsoniter.Marshal(errorResponse)
 		w.Write(v)
 
-		return errorResponse
+		return err
 	}
 
 	if data != nil {
