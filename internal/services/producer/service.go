@@ -21,7 +21,7 @@ func (s *ProducerService) PublishMessage(ctx context.Context, messageRequest pro
 	case "nats":
 		return s.natsClient.PublishMessage(messageRequest.Identifier, messageRequest.Message)
 	case "rabbitmq":
-		return s.rabbitmqClient.PublishMessage(messageRequest.Identifier, messageRequest.RoutingKey, messageRequest.Message)
+		return s.rabbitmqClient.PublishMessage(ctx, messageRequest.Identifier, messageRequest.RoutingKey, messageRequest.Message)
 	case "kafka":
 		return s.kafkaClient.PublishMessage(ctx, messageRequest.Identifier, messageRequest.Message)
 	default:
@@ -34,7 +34,7 @@ type NATSClient interface {
 }
 
 type RabbitMQClient interface {
-	PublishMessage(exchange string, routingKey string, message interface{}) error
+	PublishMessage(ctx context.Context, exchange string, routingKey string, message interface{}) error
 }
 
 type KafkaClient interface {

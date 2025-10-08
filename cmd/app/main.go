@@ -62,7 +62,12 @@ func main() {
 
 	slog.Info("Rabbitmq client connected successfully")
 
-	rabbitmqProducer := rabbitmqProducer.NewProducer(rabbitmqClient.GetPublisher())
+	rabbitmqProducer, err := rabbitmqProducer.NewProducer(rabbitmqClient, "")
+	if err != nil {
+		log.Error("Failed to create RabbitMQ producer", "error", err)
+		panic(err)
+	}
+	defer rabbitmqProducer.Close()
 
 	// Initialize Kafka infrastructure
 	kafkaClient := kafkaBroker.NewBroker([]string{cfg.KafkaDSN})

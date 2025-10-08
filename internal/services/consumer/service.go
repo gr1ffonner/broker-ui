@@ -1,6 +1,10 @@
 package consumer
 
-import "github.com/nats-io/nats.go"
+import (
+	"context"
+
+	"github.com/nats-io/nats.go"
+)
 
 type ConsumerService struct {
 	natsClient     NATSClient
@@ -12,7 +16,11 @@ func NewConsumerService(natsClient NATSClient, rabbitmqClient RabbitMQClient, ka
 	return &ConsumerService{natsClient: natsClient, rabbitmqClient: rabbitmqClient, kafkaClient: kafkaClient}
 }
 
-func (s *ConsumerService) ConsumeMessage(broker string, message any) error {
+func (s *ConsumerService) StartConsuming() error {
+	return nil
+}
+
+func (s *ConsumerService) StopConsuming() error {
 	return nil
 }
 
@@ -24,4 +32,6 @@ type RabbitMQClient interface {
 }
 
 type KafkaClient interface {
+	StartConsuming(ctx context.Context) error
+	StopConsuming() error
 }
