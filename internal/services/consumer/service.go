@@ -2,36 +2,38 @@ package consumer
 
 import (
 	"context"
-
-	"github.com/nats-io/nats.go"
 )
 
 type ConsumerService struct {
-	natsClient     NATSClient
-	rabbitmqClient RabbitMQClient
-	kafkaClient    KafkaClient
+	consumerClients []ConsumerClient
+	activeConsumers map[string]ConsumerClient
 }
 
-func NewConsumerService(natsClient NATSClient, rabbitmqClient RabbitMQClient, kafkaClient KafkaClient) *ConsumerService {
-	return &ConsumerService{natsClient: natsClient, rabbitmqClient: rabbitmqClient, kafkaClient: kafkaClient}
+func NewConsumerService(ConsumerClient ...ConsumerClient) *ConsumerService {
+	for _, client := range ConsumerClient {
+		s.consumerClients = append(s.consumerClients, client)
+	}
+	return &ConsumerService{consumerClients: ConsumerClient, activeConsumers: make(map[string]ConsumerClient)}
 }
 
-func (s *ConsumerService) StartConsuming() error {
+func (s *ConsumerService) CreateConsumer(ctx context.Context, brokerName string, createConsumerRequest any) error {
 	return nil
 }
 
-func (s *ConsumerService) StopConsuming() error {
+func (s *ConsumerService) StartMsgConsuming(ctx context.Context, brokerID string) error {
 	return nil
 }
 
-type NATSClient interface {
-	ListenToMessage(subject string) (*nats.Subscription, error)
+func (s *ConsumerService) StopConsuming(ctx context.Context, brokerID string) error {
+	return nil
 }
 
-type RabbitMQClient interface {
+func (s *ConsumerService) RemoveConsumer(ctx context.Context, brokerID string) error {
+	return nil
 }
 
-type KafkaClient interface {
+type ConsumerClient interface {
+	StopConsuming(ctx context.Context) error
 	StartConsuming(ctx context.Context) error
-	StopConsuming() error
+	Close() error
 }

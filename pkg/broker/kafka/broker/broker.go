@@ -1,21 +1,15 @@
 package broker
 
 import (
-	"context"
 	"fmt"
 	"log/slog"
 
 	"github.com/segmentio/kafka-go"
 )
 
-var (
-	topics = []string{"test"}
-)
-
 // Broker handles Kafka infrastructure setup
 type Broker struct {
 	brokers []string
-	topics  []string
 	conn    *kafka.Conn
 }
 
@@ -23,7 +17,6 @@ type Broker struct {
 func NewBroker(brokers []string) *Broker {
 	b := &Broker{
 		brokers: brokers,
-		topics:  topics,
 		conn:    nil,
 	}
 
@@ -38,23 +31,8 @@ func NewBroker(brokers []string) *Broker {
 	return b
 }
 
-// InitInfrastructure initializes all Kafka infrastructure
-func (b *Broker) InitInfrastructure(ctx context.Context) error {
-	slog.Info("Initializing Kafka infrastructure")
-
-	// Ensure all topics exist
-	for _, topicName := range b.topics {
-		if err := b.ensureTopicExists(topicName); err != nil {
-			return fmt.Errorf("failed to ensure topic '%s' exists: %w", topicName, err)
-		}
-	}
-
-	slog.Info("Kafka infrastructure initialized successfully")
-	return nil
-}
-
 // ensureTopicExists creates a topic if it doesn't exist
-func (b *Broker) ensureTopicExists(topicName string) error {
+func (b *Broker) EnsureTopicExists(topicName string) error {
 	// Ensure we have a connection
 	if b.conn == nil {
 		conn, err := kafka.Dial("tcp", b.brokers[0])

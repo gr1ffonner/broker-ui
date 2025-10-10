@@ -7,6 +7,8 @@ import (
 	"log/slog"
 	"time"
 
+	kafkaBroker "broker-ui/pkg/broker/kafka/broker"
+
 	"github.com/segmentio/kafka-go"
 )
 
@@ -16,9 +18,10 @@ var (
 
 type Producer struct {
 	writer *kafka.Writer
+	broker *kafkaBroker.Broker
 }
 
-func NewProducer(ctx context.Context) *Producer {
+func NewProducer(ctx context.Context, broker *kafkaBroker.Broker) *Producer {
 	return &Producer{
 		writer: &kafka.Writer{
 			// Addr: list of broker addresses to connect to
@@ -36,6 +39,7 @@ func NewProducer(ctx context.Context) *Producer {
 			// Larger batches improve throughput but increase memory usage
 			BatchSize: 100,
 		},
+		broker: broker,
 	}
 }
 
@@ -51,6 +55,12 @@ func (p *Producer) PublishMessage(ctx context.Context, topic string, message any
 	if topic == "" {
 		return errors.New("topic is required")
 	}
+
+	if err := p.broker.EnsureTopicExists(topic); err != nil {
+		slog.Error("failed to ensure topic exists", "error", err)
+		return err
+	}
+
 	slog.Info("publishing message", "message", message, "topic", topic)
 
 	var messageBytes []byte

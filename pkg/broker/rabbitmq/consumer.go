@@ -49,17 +49,54 @@ func NewConsumer(client *RabbitMQClient, config ConsumerConfig, processFunc Proc
 	}, nil
 }
 
-// Start begins consuming messages
-func (c *Consumer) Start(ctx context.Context) error {
+// startConsuming starts the message consumption loop
+func (c *Consumer) StartConsuming(ctx context.Context) error {
 	// Setup infrastructure
 	if err := c.setupQueue(); err != nil {
 		return err
 	}
-	// Start consuming
-	return c.startConsuming(ctx)
+
+	msgs, err := c.ch.Consume(
+		c.config.QueueName,
+		"",    // consumer tag
+		false, // auto-ack
+		false, // exclusive
+		false, // no-local
+		false, // no-wait
+		nil,   // args
+	)
+	if err != nil {
+		slog.Error("cannot start consuming", "error", err)
+		return err
+	}
+
+	c.wg.Add(1)
+	go func() {
+		defer c.wg.Done()
+		slog.Info("start consuming messages", "queue", c.config.QueueName, "rk", c.config.RoutingKey, "exchange", c.config.Exchange)
+
+		for {
+			select {
+			case <-ctx.Done():
+				slog.Info("context cancelled, stopping consumer")
+				return
+			case <-c.stopCh:
+				slog.Info("stop signal received, stopping consumer")
+				return
+			case msg, ok := <-msgs:
+				if !ok {
+					slog.Warn("delivery channel closed")
+					return
+				}
+				c.handleMessage(msg)
+			}
+		}
+	}()
+
+	return nil
 }
 
-func (c *Consumer) Stop() error {
+func (c *Consumer) StopConsuming() error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 
@@ -140,48 +177,6 @@ func (c *Consumer) setupDLQ() error {
 		slog.Error("failed to bind DLQ", "error", err, "queue", dlqQueueName)
 		return err
 	}
-
-	return nil
-}
-
-// startConsuming starts the message consumption loop
-func (c *Consumer) startConsuming(ctx context.Context) error {
-	msgs, err := c.ch.Consume(
-		c.config.QueueName,
-		"",    // consumer tag
-		false, // auto-ack
-		false, // exclusive
-		false, // no-local
-		false, // no-wait
-		nil,   // args
-	)
-	if err != nil {
-		slog.Error("cannot start consuming", "error", err)
-		return err
-	}
-
-	c.wg.Add(1)
-	go func() {
-		defer c.wg.Done()
-		slog.Info("start consuming messages", "queue", c.config.QueueName, "rk", c.config.RoutingKey, "exchange", c.config.Exchange)
-
-		for {
-			select {
-			case <-ctx.Done():
-				slog.Info("context cancelled, stopping consumer")
-				return
-			case <-c.stopCh:
-				slog.Info("stop signal received, stopping consumer")
-				return
-			case msg, ok := <-msgs:
-				if !ok {
-					slog.Warn("delivery channel closed")
-					return
-				}
-				c.handleMessage(msg)
-			}
-		}
-	}()
 
 	return nil
 }

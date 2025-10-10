@@ -42,7 +42,9 @@ func main() {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	// Initialize nats broker
+	// ======== Clients initialization =======
+
+	// Initialize nats client
 	natsClient, err := natsBroker.NewNATS(ctx, cfg.NATS)
 	if err != nil {
 		log.Error("Failed to connect to NATS", "error", err)
@@ -52,7 +54,7 @@ func main() {
 
 	slog.Info("Nats client connected successfully")
 
-	// Initialize rabbitmq broker
+	// Initialize rabbitmq client
 	rabbitmqClient, err := rabbitmqBroker.NewRabbitMQClient(cfg.RabbitMQDSN)
 	if err != nil {
 		log.Error("Failed to create RabbitMQ client", "error", err)
@@ -62,21 +64,23 @@ func main() {
 
 	slog.Info("Rabbitmq client connected successfully")
 
+	// Initialize Kafka client
+	kafkaClient := kafkaBroker.NewBroker([]string{cfg.KafkaDSN})
+	defer kafkaClient.Close()
+
+	slog.Info("Kafka client connected successfully")
+
+	// ======= Producers initialization =======
+
+	kafkaProducer := kafkaProducer.NewProducer(ctx, kafkaClient)
+	defer kafkaProducer.Close()
+
 	rabbitmqProducer, err := rabbitmqProducer.NewProducer(rabbitmqClient, "")
 	if err != nil {
 		log.Error("Failed to create RabbitMQ producer", "error", err)
 		panic(err)
 	}
 	defer rabbitmqProducer.Close()
-
-	// Initialize Kafka infrastructure
-	kafkaClient := kafkaBroker.NewBroker([]string{cfg.KafkaDSN})
-	defer kafkaClient.Close()
-
-	slog.Info("Kafka client connected successfully")
-
-	kafkaProducer := kafkaProducer.NewProducer(ctx)
-	defer kafkaProducer.Close()
 
 	connectionService := connection.NewConnectionService(natsClient, rabbitmqClient, kafkaClient)
 	producerService := producer.NewProducerService(natsClient, rabbitmqProducer, kafkaProducer)
