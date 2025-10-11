@@ -1,0 +1,201 @@
+/* Broker dashboard styles */
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  margin-top: 20px;
+}
+
+.dashboard-section {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.dashboard-section h2 {
+  color: #333;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.consumer-section h2 {
+  border-bottom-color: #28a745;
+}
+
+.producer-section h2 {
+  border-bottom-color: #007acc;
+}
+
+/* Consumer controls */
+.consumer-controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+
+.consumer-controls button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.btn-start {
+  background: #28a745;
+  color: white;
+}
+
+.btn-stop {
+  background: #dc3545;
+  color: white;
+}
+
+.btn-remove {
+  background: #6c757d;
+  color: white;
+}
+
+.btn-status {
+  background: #17a2b8;
+  color: white;
+}
+
+/* Consumer list */
+.consumer-list {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 10px;
+  background: #f8f9fa;
+}
+
+.consumer-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  margin: 5px 0;
+  background: white;
+  border-radius: 4px;
+  border: 1px solid #e9ecef;
+}
+
+.consumer-item:hover {
+  background: #f8f9fa;
+}
+
+.consumer-id {
+  font-family: monospace;
+  font-size: 0.9em;
+  color: #495057;
+}
+
+.use-button {
+  background: #007acc;
+  color: white;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 3px;
+  font-size: 0.8em;
+  cursor: pointer;
+}
+
+/* Producer form */
+.producer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.message-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 12px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  font-family: monospace;
+  font-size: 0.9em;
+  resize: vertical;
+}
+
+.message-textarea:focus {
+  outline: none;
+  border-color: #007acc;
+}
+
+/* Status indicators */
+.status-indicator {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.status-running {
+  background: #28a745;
+}
+
+.status-stopped {
+  background: #dc3545;
+}
+
+.status-unknown {
+  background: #6c757d;
+}
+
+/* Messages area */
+.messages-area {
+  margin-top: 20px;
+}
+
+.messages-area h4 {
+  margin-bottom: 10px;
+  color: #495057;
+}
+
+.stream-controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.btn-stream-start {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.btn-stream-stop {
+  background: #dc3545;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  
+  .consumer-controls {
+    flex-direction: column;
+  }
+  
+  .consumer-controls button {
+    width: 100%;
+  }
+}

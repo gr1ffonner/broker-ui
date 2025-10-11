@@ -1,0 +1,37 @@
+<!-- Connection Screen -->
+<div id="connection-screen" class="screen active">
+  <div class="connection-header">
+    <h2>Connect to <span id="selected-broker"></span></h2>
+    <p>Enter connection details and test the connection</p>
+  </div>
+  
+  <div class="connection-form">
+    <div class="broker-info">
+      <strong>Broker:</strong> <span id="broker-name"></span><br>
+      <strong>DSN Format:</strong> <span id="dsn-format"></span>
+    </div>
+    
+    <div class="card">
+      <h3>Connection Settings</h3>
+      <div class="row">
+        <label>Broker</label>
+        <select id="test-broker">
+          <option value="kafka">Kafka</option>
+          <option value="rabbitmq">RabbitMQ</option>
+          <option value="nats">NATS</option>
+        </select>
+      </div>
+      
+      <div class="row">
+        <input id="test-dsn" class="dsn-input" placeholder="Enter DSN..." />
+        <button id="btn-test" class="test-button">Test Connection</button>
+      </div>
+      
+      <div class="row">
+        <button id="btn-connect" class="connect-button" style="display: none;">
+          Connect to Broker
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

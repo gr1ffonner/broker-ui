@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	_ "broker-ui/api"
+
 	"github.com/gorilla/mux"
 	httpSwagger "github.com/swaggo/http-swagger"
 )
@@ -55,6 +56,15 @@ func InitRouter(h *Handler) *mux.Router {
 			Methods(http.MethodGet)
 		router.HandleFunc("/api/v1/consumer/get-active-consumers", h.GetActiveConsumers).
 			Methods(http.MethodGet)
+	}
+
+	// Static UI
+	{
+		// Serve UI files with custom handler
+		router.PathPrefix("/ui/").HandlerFunc(h.ServeUI).Methods(http.MethodGet)
+
+		// Redirect root to /ui/
+		router.HandleFunc("/", h.ServeRoot).Methods(http.MethodGet)
 	}
 
 	return router

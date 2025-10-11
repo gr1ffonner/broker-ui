@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Broker UI</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/home.css">
+    <link rel="stylesheet" href="css/connection.css">
+    <link rel="stylesheet" href="css/broker.css">
+  </head>
+  <body>
+    <!-- Navigation Header -->
+    <header class="app-header">
+      <div class="header-content">
+        <h1 class="app-title">Broker UI</h1>
+        <nav class="header-nav">
+          <button id="nav-home" class="nav-button">🏠 Home</button>
+          <button id="nav-connection" class="nav-button" style="display: none;">🔗 Connection</button>
+          <button id="nav-broker" class="nav-button" style="display: none;">📊 Broker</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Toast notifications -->
+    <div id="toast"></div>
+    
+    <!-- Screen container -->
+    <div id="app"></div>
+
+    <!-- JavaScript -->
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

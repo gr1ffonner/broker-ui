@@ -1,0 +1,119 @@
+<!-- Broker Dashboard Screen -->
+<div id="broker-screen" class="screen active">
+  <div class="dashboard-header">
+    <h2><span id="connected-broker"></span> Dashboard</h2>
+    <p>Manage consumers and publish messages</p>
+  </div>
+  
+  <div class="dashboard">
+    <!-- Consumer Section -->
+    <div class="dashboard-section consumer-section">
+      <h2>Consumer</h2>
+      
+      <!-- Create Consumer -->
+      <div class="card">
+        <h3>Create Consumer</h3>
+        <div class="row">
+          <label>Broker</label>
+          <select id="broker">
+            <option value="kafka">Kafka</option>
+            <option value="rabbitmq">RabbitMQ</option>
+            <option value="nats">NATS</option>
+          </select>
+        </div>
+
+        <div id="form-kafka">
+          <div class="row"><input id="kafka-brokers" placeholder="brokers (comma, e.g., localhost:9093)" /></div>
+          <div class="row"><input id="kafka-group" placeholder="consumer group" /></div>
+          <div class="row"><input id="kafka-topic" placeholder="topic" /></div>
+        </div>
+
+        <div id="form-rabbitmq" style="display:none">
+          <div class="row"><input id="rmq-exchange" placeholder="exchange" /></div>
+          <div class="row"><input id="rmq-routing" placeholder="routing key" /></div>
+          <div class="row"><input id="rmq-queue" placeholder="queue name" /></div>
+          <div class="row">
+            <label><input type="checkbox" id="rmq-dlq" /> DLQ needed</label>
+          </div>
+        </div>
+
+        <div id="form-nats" style="display:none">
+          <div class="row"><input id="nats-subject" placeholder="subject (e.g., test)" /></div>
+        </div>
+
+        <div class="row">
+          <button id="btn-create">Create Consumer</button>
+        </div>
+      </div>
+
+      <!-- Active Consumers -->
+      <div class="card">
+        <h3>Active Consumers</h3>
+        <div class="row">
+          <button id="btn-refresh-active">Refresh List</button>
+        </div>
+        <div id="active-list" class="consumer-list">Click refresh to load</div>
+      </div>
+
+      <!-- Consumer Controls -->
+      <div class="card">
+        <h3>Consumer Controls</h3>
+        <div class="row">
+          <input id="consumer-id" placeholder="consumer_id" />
+        </div>
+        <div class="consumer-controls">
+          <button id="btn-status" class="btn-status">Get Status</button>
+          <button id="btn-start" class="btn-start">Start</button>
+          <button id="btn-stop" class="btn-stop">Stop</button>
+          <button id="btn-remove" class="btn-remove">Remove</button>
+        </div>
+        <div id="status" class="muted">status: —</div>
+
+        <!-- Messages -->
+        <div class="messages-area">
+          <h4>Consumer Messages</h4>
+          <div class="stream-controls">
+            <button id="btn-stream-start" class="btn-stream-start">Start Stream</button>
+            <button id="btn-stream-stop" class="btn-stream-stop">Stop Stream</button>
+          </div>
+          <pre id="messages">Stream will show consumed messages here...</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Producer Section -->
+    <div class="dashboard-section producer-section">
+      <h2>Producer</h2>
+      
+      <div class="card">
+        <h3>Publish Message</h3>
+        <div class="producer-form">
+          <div class="row">
+            <label>Broker</label>
+            <select id="pub-broker">
+              <option value="kafka">Kafka</option>
+              <option value="rabbitmq">RabbitMQ</option>
+              <option value="nats">NATS</option>
+            </select>
+          </div>
+          
+          <div class="row">
+            <input id="pub-identifier" placeholder="identifier (e.g., test)" />
+          </div>
+          
+          <div id="pub-form-rabbitmq" style="display:none">
+            <div class="row"><input id="pub-routing-key" placeholder="routing key (e.g., test)" /></div>
+          </div>
+          
+          <div class="row">
+            <textarea id="pub-message" class="message-textarea" placeholder='message JSON (e.g., {"data": "Hello", "timestamp": "2025-01-11T10:00:00Z"})'></textarea>
+          </div>
+          
+          <div class="row">
+            <button id="btn-publish">Publish Message</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
