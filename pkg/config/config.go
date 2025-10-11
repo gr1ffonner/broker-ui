@@ -8,7 +8,7 @@ type Config struct {
 	Server      ServerConfig
 	NATS        NATSConfig
 	RabbitMQDSN string `env:"RABBITMQ_DSN" env-default:"amqp://guest:guest@localhost:5672/"`
-	KafkaDSN    string `env:"KAFKA_DSN" env-default:"localhost:9093"`
+	KafkaDSN    string `env:"KAFKA_DSN"    env-default:"localhost:9093"`
 	Logger      Logger
 }
 
@@ -21,7 +21,7 @@ type Logger struct {
 }
 
 type NATSConfig struct {
-	URL        string `env:"NATS_URL" env-default:"nats://localhost:4222"`
+	URL        string `env:"NATS_URL"         env-default:"nats://localhost:4222"`
 	ClientName string `env:"NATS_CLIENT_NAME" env-default:"nats-platform"`
 }
 

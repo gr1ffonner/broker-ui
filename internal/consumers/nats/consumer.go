@@ -7,7 +7,6 @@ import (
 	"sync"
 
 	natsclient "broker-ui/pkg/broker/nats"
-
 	stdnats "github.com/nats-io/nats.go"
 )
 
@@ -24,7 +23,11 @@ type Consumer struct {
 
 // NewConsumer constructs a NATS consumer for a given subject.
 // If processFunc is nil, a default JSON-logging processor is used.
-func NewConsumer(client *natsclient.NATSClient, subject string, processFunc func([]byte) error) *Consumer {
+func NewConsumer(
+	client *natsclient.NATSClient,
+	subject string,
+	processFunc func([]byte) error,
+) *Consumer {
 	if processFunc == nil {
 		processFunc = func(data []byte) error {
 			var jsonMsg any

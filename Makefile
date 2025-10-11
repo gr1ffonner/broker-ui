@@ -8,6 +8,7 @@ COMPOSE_COMMAND = COMPOSE_PROJECT_NAME=broker-ui docker compose -f docker-compos
 # No pre-install needed for these
 SWAGGER    = go run github.com/swaggo/swag/cmd/swag@v1.16.3
 LINTER     = go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
+FORMATTER  = go run mvdan.cc/gofumpt@latest
 
 # Run application with PostgreSQL
 run:

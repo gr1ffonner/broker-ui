@@ -1,11 +1,12 @@
 package logger
 
 import (
-	"broker-ui/pkg/config"
 	"log/slog"
 	"os"
 	"strings"
 	"sync"
+
+	"broker-ui/pkg/config"
 )
 
 var loggerOnce = sync.Once{}

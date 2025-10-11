@@ -4,7 +4,6 @@ import (
 	"net/http"
 
 	_ "broker-ui/api"
-
 	"github.com/gorilla/mux"
 	httpSwagger "github.com/swaggo/http-swagger"
 )
@@ -23,7 +22,8 @@ func InitRouter(h *Handler) *mux.Router {
 	// Swagger
 	{
 		// Redirect /swagger to /swagger/index.html
-		router.Handle("/documentation", http.RedirectHandler("/swagger/index.html", http.StatusMovedPermanently)).Methods(http.MethodGet)
+		router.Handle("/documentation", http.RedirectHandler("/swagger/index.html", http.StatusMovedPermanently)).
+			Methods(http.MethodGet)
 
 		// Serve Swagger UI
 		router.PathPrefix("/swagger/").Handler(httpSwagger.WrapHandler)
@@ -31,22 +31,30 @@ func InitRouter(h *Handler) *mux.Router {
 
 	// Broker
 	{
-		router.HandleFunc("/api/v1/broker/test-connection", h.TestConnection).Methods(http.MethodPost)
+		router.HandleFunc("/api/v1/broker/test-connection", h.TestConnection).
+			Methods(http.MethodPost)
 	}
 
 	// Producer
 	{
-		router.HandleFunc("/api/v1/producer/publish-message", h.PublishMessage).Methods(http.MethodPost)
+		router.HandleFunc("/api/v1/producer/publish-message", h.PublishMessage).
+			Methods(http.MethodPost)
 	}
 
 	// Consumer
 	{
-		router.HandleFunc("/api/v1/consumer/create-consumer", h.CreateConsumer).Methods(http.MethodPost)
-		router.HandleFunc("/api/v1/consumer/start-consuming", h.StartConsuming).Methods(http.MethodPost)
-		router.HandleFunc("/api/v1/consumer/stop-consuming", h.StopConsuming).Methods(http.MethodPost)
-		router.HandleFunc("/api/v1/consumer/remove-consumer", h.RemoveConsumer).Methods(http.MethodPost)
-		router.HandleFunc("/api/v1/consumer/get-consumer-status", h.GetConsumerStatus).Methods(http.MethodGet)
-		router.HandleFunc("/api/v1/consumer/get-active-consumers", h.GetActiveConsumers).Methods(http.MethodGet)
+		router.HandleFunc("/api/v1/consumer/create-consumer", h.CreateConsumer).
+			Methods(http.MethodPost)
+		router.HandleFunc("/api/v1/consumer/start-consuming", h.StartConsuming).
+			Methods(http.MethodPost)
+		router.HandleFunc("/api/v1/consumer/stop-consuming", h.StopConsuming).
+			Methods(http.MethodPost)
+		router.HandleFunc("/api/v1/consumer/remove-consumer", h.RemoveConsumer).
+			Methods(http.MethodPost)
+		router.HandleFunc("/api/v1/consumer/get-consumer-status", h.GetConsumerStatus).
+			Methods(http.MethodGet)
+		router.HandleFunc("/api/v1/consumer/get-active-consumers", h.GetActiveConsumers).
+			Methods(http.MethodGet)
 	}
 
 	return router

@@ -8,13 +8,10 @@ import (
 	"time"
 
 	kafkaBroker "broker-ui/pkg/broker/kafka/broker"
-
 	"github.com/segmentio/kafka-go"
 )
 
-var (
-	brokers = []string{"localhost:9093"}
-)
+var brokers = []string{"localhost:9093"}
 
 type Producer struct {
 	writer *kafka.Writer

@@ -56,7 +56,6 @@ func (c *Consumer) StartConsuming(ctx context.Context) error {
 		default:
 			// Read message - this will block until a message is available or context is cancelled
 			message, err := c.Reader.ReadMessage(ctx)
-
 			if err != nil {
 				if ctx.Err() != nil {
 					slog.Info("consumer context cancelled, stopping")

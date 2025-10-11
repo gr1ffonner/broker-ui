@@ -36,7 +36,13 @@ func (h *Handler) TestConnection(w http.ResponseWriter, r *http.Request) {
 
 	if err := h.connectionService.TestConnection(broker, req.DSN); err != nil {
 		slog.Error("connection test failed", "broker", broker, "error", err)
-		httputils.WriteResponse(w, http.StatusInternalServerError, "connection test failed", err, nil)
+		httputils.WriteResponse(
+			w,
+			http.StatusInternalServerError,
+			"connection test failed",
+			err,
+			nil,
+		)
 		return
 	}
 

@@ -1,6 +1,12 @@
 package main
 
 import (
+	"context"
+	"log/slog"
+	"os"
+	"os/signal"
+	"syscall"
+
 	_ "broker-ui/api" // Import Swagger docs
 	"broker-ui/internal/handlers"
 	kafkaProducer "broker-ui/internal/producers/kafka"
@@ -14,11 +20,6 @@ import (
 	"broker-ui/pkg/config"
 	"broker-ui/pkg/logger"
 	"broker-ui/pkg/server"
-	"context"
-	"log/slog"
-	"os"
-	"os/signal"
-	"syscall"
 )
 
 // @title			Go Platform
@@ -127,5 +128,4 @@ func main() {
 	if err := srv.Shutdown(ctx); err != nil {
 		log.Error("Server shutdown error", "error", err)
 	}
-
 }

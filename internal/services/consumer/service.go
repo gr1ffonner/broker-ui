@@ -13,7 +13,6 @@ import (
 	consumerModels "broker-ui/internal/models/consumer"
 	natsBroker "broker-ui/pkg/broker/nats"
 	rabbitmqBroker "broker-ui/pkg/broker/rabbitmq"
-
 	"github.com/google/uuid"
 )
 
@@ -43,7 +42,11 @@ type ConsumerInstance struct {
 	CreatedAt  time.Time
 }
 
-func NewConsumerService(rabbitmqClient *rabbitmqBroker.RabbitMQClient, natsClient *natsBroker.NATSClient, kafkaClient KafkaClient) *ConsumerService {
+func NewConsumerService(
+	rabbitmqClient *rabbitmqBroker.RabbitMQClient,
+	natsClient *natsBroker.NATSClient,
+	kafkaClient KafkaClient,
+) *ConsumerService {
 	return &ConsumerService{
 		consumers:      make(map[string]*ConsumerInstance),
 		rabbitmqClient: rabbitmqClient,
@@ -52,7 +55,10 @@ func NewConsumerService(rabbitmqClient *rabbitmqBroker.RabbitMQClient, natsClien
 	}
 }
 
-func (s *ConsumerService) CreateConsumer(ctx context.Context, req consumerModels.CreateConsumerRequest) (string, error) {
+func (s *ConsumerService) CreateConsumer(
+	ctx context.Context,
+	req consumerModels.CreateConsumerRequest,
+) (string, error) {
 	slog.Info("creating consumer", "broker", req.Broker)
 
 	s.mu.Lock()
@@ -77,7 +83,11 @@ func (s *ConsumerService) CreateConsumer(ctx context.Context, req consumerModels
 			req.RabbitMQConfig.QueueName,
 			req.RabbitMQConfig.RoutingKey,
 			req.RabbitMQConfig.IsDLQNeeded)
-		client, err = rabbitmqBroker.NewConsumer(s.rabbitmqClient, cnmsr.Config, cnmsr.ProcessMessage)
+		client, err = rabbitmqBroker.NewConsumer(
+			s.rabbitmqClient,
+			cnmsr.Config,
+			cnmsr.ProcessMessage,
+		)
 	case "nats":
 		client = natsConsumer.NewConsumer(
 			s.natsClient,
@@ -90,7 +100,15 @@ func (s *ConsumerService) CreateConsumer(ctx context.Context, req consumerModels
 	}
 
 	if err != nil {
-		slog.Error("failed to create consumer", "id", consumerID, "broker", req.Broker, "error", err)
+		slog.Error(
+			"failed to create consumer",
+			"id",
+			consumerID,
+			"broker",
+			req.Broker,
+			"error",
+			err,
+		)
 		return "", fmt.Errorf("failed to create consumer: %w", err)
 	}
 
@@ -134,7 +152,15 @@ func (s *ConsumerService) StartMsgConsuming(ctx context.Context, consumerID stri
 		slog.Info("starting consumer goroutine", "id", consumerID, "broker", consumer.BrokerType)
 		if err := consumer.Client.StartConsuming(consumerCtx); err != nil {
 			if err != context.Canceled {
-				slog.Error("consumer error", "id", consumerID, "broker", consumer.BrokerType, "error", err)
+				slog.Error(
+					"consumer error",
+					"id",
+					consumerID,
+					"broker",
+					consumer.BrokerType,
+					"error",
+					err,
+				)
 			} else {
 				slog.Debug("consumer context cancelled", "id", consumerID)
 			}
@@ -177,7 +203,15 @@ func (s *ConsumerService) StopConsuming(ctx context.Context, consumerID string) 
 		slog.Debug("calling client StopConsuming", "id", consumerID, "broker", consumer.BrokerType)
 		// Call StopConsuming
 		if err := consumer.Client.StopConsuming(); err != nil {
-			slog.Warn("error stopping consumer client", "id", consumerID, "broker", consumer.BrokerType, "error", err)
+			slog.Warn(
+				"error stopping consumer client",
+				"id",
+				consumerID,
+				"broker",
+				consumer.BrokerType,
+				"error",
+				err,
+			)
 		}
 	}
 
@@ -200,19 +234,41 @@ func (s *ConsumerService) RemoveConsumer(ctx context.Context, consumerID string)
 
 	// Stop consumer if running
 	if consumer.IsRunning {
-		slog.Debug("stopping running consumer before removal", "id", consumerID, "broker", consumer.BrokerType)
+		slog.Debug(
+			"stopping running consumer before removal",
+			"id",
+			consumerID,
+			"broker",
+			consumer.BrokerType,
+		)
 		if consumer.CancelFunc != nil {
 			slog.Debug("cancelling consumer context", "id", consumerID)
 			consumer.CancelFunc()
 		}
 		if err := consumer.Client.StopConsuming(); err != nil {
-			slog.Warn("error stopping consumer during removal", "id", consumerID, "broker", consumer.BrokerType, "error", err)
+			slog.Warn(
+				"error stopping consumer during removal",
+				"id",
+				consumerID,
+				"broker",
+				consumer.BrokerType,
+				"error",
+				err,
+			)
 		}
 	}
 
 	slog.Debug("closing consumer client", "id", consumerID, "broker", consumer.BrokerType)
 	if err := consumer.Client.Close(); err != nil {
-		slog.Warn("error closing consumer client", "id", consumerID, "broker", consumer.BrokerType, "error", err)
+		slog.Warn(
+			"error closing consumer client",
+			"id",
+			consumerID,
+			"broker",
+			consumer.BrokerType,
+			"error",
+			err,
+		)
 	}
 
 	// Remove from map

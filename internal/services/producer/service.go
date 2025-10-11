@@ -1,9 +1,10 @@
 package producer
 
 import (
-	"broker-ui/internal/models/producer"
 	"context"
 	"errors"
+
+	"broker-ui/internal/models/producer"
 )
 
 type ProducerService struct {
@@ -12,16 +13,32 @@ type ProducerService struct {
 	kafkaClient    KafkaClient
 }
 
-func NewProducerService(natsClient NATSClient, rabbitmqClient RabbitMQClient, kafkaClient KafkaClient) *ProducerService {
-	return &ProducerService{natsClient: natsClient, rabbitmqClient: rabbitmqClient, kafkaClient: kafkaClient}
+func NewProducerService(
+	natsClient NATSClient,
+	rabbitmqClient RabbitMQClient,
+	kafkaClient KafkaClient,
+) *ProducerService {
+	return &ProducerService{
+		natsClient:     natsClient,
+		rabbitmqClient: rabbitmqClient,
+		kafkaClient:    kafkaClient,
+	}
 }
 
-func (s *ProducerService) PublishMessage(ctx context.Context, messageRequest producer.PublishMessageRequest) error {
+func (s *ProducerService) PublishMessage(
+	ctx context.Context,
+	messageRequest producer.PublishMessageRequest,
+) error {
 	switch messageRequest.Broker {
 	case "nats":
 		return s.natsClient.PublishMessage(messageRequest.Identifier, messageRequest.Message)
 	case "rabbitmq":
-		return s.rabbitmqClient.PublishMessage(ctx, messageRequest.Identifier, messageRequest.RoutingKey, messageRequest.Message)
+		return s.rabbitmqClient.PublishMessage(
+			ctx,
+			messageRequest.Identifier,
+			messageRequest.RoutingKey,
+			messageRequest.Message,
+		)
 	case "kafka":
 		return s.kafkaClient.PublishMessage(ctx, messageRequest.Identifier, messageRequest.Message)
 	default:
@@ -34,7 +51,12 @@ type NATSClient interface {
 }
 
 type RabbitMQClient interface {
-	PublishMessage(ctx context.Context, exchange string, routingKey string, message interface{}) error
+	PublishMessage(
+		ctx context.Context,
+		exchange string,
+		routingKey string,
+		message interface{},
+	) error
 }
 
 type KafkaClient interface {

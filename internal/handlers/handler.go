@@ -1,10 +1,11 @@
 package handlers
 
 import (
+	"context"
+
 	consumerModels "broker-ui/internal/models/consumer"
 	producerModels "broker-ui/internal/models/producer"
 	consumerService "broker-ui/internal/services/consumer"
-	"context"
 )
 
 type Handler struct {
@@ -22,7 +23,10 @@ type ProducerService interface {
 }
 
 type ConsumerService interface {
-	CreateConsumer(ctx context.Context, createConsumerRequest consumerModels.CreateConsumerRequest) (string, error)
+	CreateConsumer(
+		ctx context.Context,
+		createConsumerRequest consumerModels.CreateConsumerRequest,
+	) (string, error)
 	StartMsgConsuming(ctx context.Context, brokerID string) error
 	StopConsuming(ctx context.Context, brokerID string) error
 	RemoveConsumer(ctx context.Context, brokerID string) error
@@ -30,6 +34,14 @@ type ConsumerService interface {
 	GetActiveConsumers() []string
 }
 
-func NewHandler(connectionService ConnectionService, producerService ProducerService, consumerService ConsumerService) *Handler {
-	return &Handler{connectionService: connectionService, producerService: producerService, consumerService: consumerService}
+func NewHandler(
+	connectionService ConnectionService,
+	producerService ProducerService,
+	consumerService ConsumerService,
+) *Handler {
+	return &Handler{
+		connectionService: connectionService,
+		producerService:   producerService,
+		consumerService:   consumerService,
+	}
 }

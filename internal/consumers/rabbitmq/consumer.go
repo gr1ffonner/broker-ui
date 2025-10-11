@@ -1,10 +1,10 @@
 package consumer
 
 import (
-	"broker-ui/pkg/broker/rabbitmq"
 	"encoding/json"
 	"log/slog"
 
+	"broker-ui/pkg/broker/rabbitmq"
 	amqp "github.com/rabbitmq/amqp091-go"
 )
 
@@ -26,7 +26,6 @@ func NewConsumer(exchange, queueName, routingKey string, isDLQNeeded bool) Consu
 
 // ProcessMessage is a process function for consumer
 func (c *Consumer) ProcessMessage(msg amqp.Delivery) error {
-
 	var jsonMsg any
 	if err := json.Unmarshal(msg.Body, &jsonMsg); err == nil {
 		slog.Info("message received", "message", jsonMsg)

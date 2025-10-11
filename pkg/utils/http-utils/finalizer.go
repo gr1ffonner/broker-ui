@@ -8,7 +8,13 @@ import (
 	jsoniter "github.com/json-iterator/go"
 )
 
-func WriteResponse(w http.ResponseWriter, status int, message string, err error, data interface{}) interface{} {
+func WriteResponse(
+	w http.ResponseWriter,
+	status int,
+	message string,
+	err error,
+	data interface{},
+) interface{} {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if err != nil {
 		if errResponse, ok := err.(*ErrorResponse); ok {

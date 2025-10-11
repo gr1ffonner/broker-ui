@@ -1,11 +1,11 @@
 package producer
 
 import (
-	"broker-ui/pkg/broker/rabbitmq"
 	"context"
 	"encoding/json"
 	"log/slog"
 
+	"broker-ui/pkg/broker/rabbitmq"
 	"github.com/pkg/errors"
 	amqp "github.com/rabbitmq/amqp091-go"
 )
@@ -50,7 +50,11 @@ func (p *Producer) Close() error {
 
 // PublishMessage publishes a message to the specified exchange with routing key
 // Uses default exchange if exchange parameter is empty
-func (p *Producer) PublishMessage(ctx context.Context, exchange, routingKey string, message any) error {
+func (p *Producer) PublishMessage(
+	ctx context.Context,
+	exchange, routingKey string,
+	message any,
+) error {
 	targetExchange := exchange
 	if targetExchange == "" {
 		targetExchange = p.defaultExchange
@@ -78,12 +82,19 @@ func (p *Producer) PublishMessage(ctx context.Context, exchange, routingKey stri
 		ContentType: "application/json",
 		Body:        bodyJSON,
 	})
-
 	if err != nil {
 		slog.Error("failed to publish message", "error", err)
 		return errors.Wrap(err, "failed to publish message")
 	}
 
-	slog.Info("message published", "exchange", targetExchange, "routingKey", routingKey, "message", message)
+	slog.Info(
+		"message published",
+		"exchange",
+		targetExchange,
+		"routingKey",
+		routingKey,
+		"message",
+		message,
+	)
 	return nil
 }

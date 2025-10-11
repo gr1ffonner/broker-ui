@@ -11,8 +11,16 @@ type ConnectionService struct {
 	kafkaClient    KafkaClient
 }
 
-func NewConnectionService(natsClient NATSClient, rabbitmqClient RabbitMQClient, kafkaClient KafkaClient) *ConnectionService {
-	return &ConnectionService{natsClient: natsClient, rabbitmqClient: rabbitmqClient, kafkaClient: kafkaClient}
+func NewConnectionService(
+	natsClient NATSClient,
+	rabbitmqClient RabbitMQClient,
+	kafkaClient KafkaClient,
+) *ConnectionService {
+	return &ConnectionService{
+		natsClient:     natsClient,
+		rabbitmqClient: rabbitmqClient,
+		kafkaClient:    kafkaClient,
+	}
 }
 
 func (s *ConnectionService) TestConnection(broker string, dsn string) error {

@@ -1,13 +1,13 @@
 package nats
 
 import (
-	"broker-ui/pkg/config"
 	"context"
 	"encoding/json"
 	"fmt"
 	"log/slog"
 	"time"
 
+	"broker-ui/pkg/config"
 	"github.com/nats-io/nats.go"
 )
 
@@ -60,7 +60,10 @@ func (n *NATSClient) PublishMessage(subject string, message interface{}) error {
 
 // SubscribeToMessage subscribes to a message on the specified subject with a custom handler
 // Pkg func for usage in microservices
-func (n *NATSClient) SubscribeToMessage(subject string, handler func([]byte) error) (*nats.Subscription, error) {
+func (n *NATSClient) SubscribeToMessage(
+	subject string,
+	handler func([]byte) error,
+) (*nats.Subscription, error) {
 	sub, err := n.conn.Subscribe(subject, func(msg *nats.Msg) {
 		if err := handler(msg.Data); err != nil {
 			slog.Error("Error processing message on subject", "subject", subject, "error", err)

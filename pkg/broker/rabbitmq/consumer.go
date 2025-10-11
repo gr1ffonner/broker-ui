@@ -1,11 +1,11 @@
 package rabbitmq
 
 import (
-	"broker-ui/pkg/dlq"
 	"context"
 	"log/slog"
 	"sync"
 
+	"broker-ui/pkg/dlq"
 	amqp "github.com/rabbitmq/amqp091-go"
 )
 
@@ -34,7 +34,11 @@ type Consumer struct {
 }
 
 // NewConsumer creates a new consumer instance
-func NewConsumer(client *RabbitMQClient, config ConsumerConfig, processFunc ProcessFunc) (*Consumer, error) {
+func NewConsumer(
+	client *RabbitMQClient,
+	config ConsumerConfig,
+	processFunc ProcessFunc,
+) (*Consumer, error) {
 	ch, err := client.NewChannel()
 	if err != nil {
 		return nil, err
@@ -73,7 +77,15 @@ func (c *Consumer) StartConsuming(ctx context.Context) error {
 	c.wg.Add(1)
 	go func() {
 		defer c.wg.Done()
-		slog.Info("start consuming messages", "queue", c.config.QueueName, "rk", c.config.RoutingKey, "exchange", c.config.Exchange)
+		slog.Info(
+			"start consuming messages",
+			"queue",
+			c.config.QueueName,
+			"rk",
+			c.config.RoutingKey,
+			"exchange",
+			c.config.Exchange,
+		)
 
 		for {
 			select {
@@ -155,7 +167,15 @@ func (c *Consumer) setupQueue() error {
 	}
 
 	// Declare queue
-	slog.Info("declaring main queue", "queue", c.config.QueueName, "rk", c.config.RoutingKey, "exchange", c.config.Exchange)
+	slog.Info(
+		"declaring main queue",
+		"queue",
+		c.config.QueueName,
+		"rk",
+		c.config.RoutingKey,
+		"exchange",
+		c.config.Exchange,
+	)
 	if _, err := c.client.DeclareQueue(c.ch, c.config.QueueName, queueArgs); err != nil {
 		slog.Error("failed to declare main queue", "error", err, "queue", c.config.QueueName)
 		return err
@@ -175,7 +195,15 @@ func (c *Consumer) setupDLQ() error {
 	dlqQueueName := c.config.QueueName + dlq.DLQSuffix
 	dlqRoutingKey := c.config.RoutingKey + dlq.DLQSuffix
 
-	slog.Info("declaring dead letter queue", "queue", dlqQueueName, "rk", dlqRoutingKey, "exchange", c.config.Exchange)
+	slog.Info(
+		"declaring dead letter queue",
+		"queue",
+		dlqQueueName,
+		"rk",
+		dlqRoutingKey,
+		"exchange",
+		c.config.Exchange,
+	)
 
 	// DLQ arguments with TTL for auto-retry
 	dlqArgs := amqp.Table{
@@ -222,7 +250,15 @@ func (c *Consumer) handleMessage(msg amqp.Delivery) {
 	// Handle result based on error and retry count
 	if err != nil && retryCount < dlq.MaxRetryAttempts {
 		// Failed but can retry - send to DLQ
-		slog.Warn("received error, nacking message", "error", err, "retry_count", retryCount, "max_retries", dlq.MaxRetryAttempts)
+		slog.Warn(
+			"received error, nacking message",
+			"error",
+			err,
+			"retry_count",
+			retryCount,
+			"max_retries",
+			dlq.MaxRetryAttempts,
+		)
 		if nackErr := msg.Nack(false, false); nackErr != nil {
 			slog.Error("failed to nack message", "error", nackErr)
 		}
@@ -237,7 +273,13 @@ func (c *Consumer) handleMessage(msg amqp.Delivery) {
 	}
 
 	// Success - ack the message
-	slog.Info("message processed successfully", "retry_count", retryCount, "max_retries", dlq.MaxRetryAttempts)
+	slog.Info(
+		"message processed successfully",
+		"retry_count",
+		retryCount,
+		"max_retries",
+		dlq.MaxRetryAttempts,
+	)
 	if ackErr := msg.Ack(false); ackErr != nil {
 		slog.Error("failed to ack message", "error", ackErr)
 	}

@@ -1,12 +1,13 @@
 package server
 
 import (
-	"broker-ui/pkg/config"
 	"context"
 	"fmt"
 	"log/slog"
 	"net/http"
 	"time"
+
+	"broker-ui/pkg/config"
 )
 
 // Server holds both HTTP and gRPC servers with their configurations
@@ -22,7 +23,6 @@ type ServerConfig struct {
 
 // NewServer creates a new server instance with both HTTP and gRPC servers
 func NewServer(cfg *config.Config, httpHandler http.Handler) (*Server, error) {
-
 	// Create HTTP server with metrics middleware
 	httpServer := &http.Server{
 		Addr:         fmt.Sprintf(":%s", cfg.Server.HTTPPort),

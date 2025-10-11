@@ -1,8 +1,9 @@
 package handlers
 
 import (
-	httputils "broker-ui/pkg/utils/http-utils"
 	"net/http"
+
+	httputils "broker-ui/pkg/utils/http-utils"
 )
 
 // Health godoc

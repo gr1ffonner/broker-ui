@@ -88,7 +88,11 @@ func (c *RabbitMQClient) DeclareExchange(ch *amqp.Channel, name string) error {
 }
 
 // DeclareQueue declares a queue
-func (c *RabbitMQClient) DeclareQueue(ch *amqp.Channel, name string, args amqp.Table) (amqp.Queue, error) {
+func (c *RabbitMQClient) DeclareQueue(
+	ch *amqp.Channel,
+	name string,
+	args amqp.Table,
+) (amqp.Queue, error) {
 	if ch == nil {
 		return amqp.Queue{}, errors.New("channel is nil")
 	}

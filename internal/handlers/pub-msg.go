@@ -44,7 +44,13 @@ func (h *Handler) PublishMessage(w http.ResponseWriter, r *http.Request) {
 
 	if err := h.producerService.PublishMessage(r.Context(), req); err != nil {
 		slog.Error("failed to publish message", "error", err)
-		httputils.WriteResponse(w, http.StatusInternalServerError, "failed to publish message", err, nil)
+		httputils.WriteResponse(
+			w,
+			http.StatusInternalServerError,
+			"failed to publish message",
+			err,
+			nil,
+		)
 		return
 	}
 

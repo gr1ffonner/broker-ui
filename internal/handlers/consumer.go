@@ -42,7 +42,13 @@ func (h *Handler) CreateConsumer(w http.ResponseWriter, r *http.Request) {
 	consumerID, err := h.consumerService.CreateConsumer(r.Context(), req)
 	if err != nil {
 		slog.Error("failed to create consumer", "broker", broker, "error", err)
-		httputils.WriteResponse(w, http.StatusInternalServerError, "failed to create consumer", err, nil)
+		httputils.WriteResponse(
+			w,
+			http.StatusInternalServerError,
+			"failed to create consumer",
+			err,
+			nil,
+		)
 		return
 	}
 
@@ -80,7 +86,13 @@ func (h *Handler) StartConsuming(w http.ResponseWriter, r *http.Request) {
 
 	if err := h.consumerService.StartMsgConsuming(r.Context(), req.ConsumerID); err != nil {
 		slog.Error("failed to start consuming", "consumer_id", req.ConsumerID, "error", err)
-		httputils.WriteResponse(w, http.StatusInternalServerError, "failed to start consuming", err, nil)
+		httputils.WriteResponse(
+			w,
+			http.StatusInternalServerError,
+			"failed to start consuming",
+			err,
+			nil,
+		)
 		return
 	}
 
@@ -116,7 +128,13 @@ func (h *Handler) StopConsuming(w http.ResponseWriter, r *http.Request) {
 
 	if err := h.consumerService.StopConsuming(r.Context(), req.ConsumerID); err != nil {
 		slog.Error("failed to stop consuming", "consumer_id", req.ConsumerID, "error", err)
-		httputils.WriteResponse(w, http.StatusInternalServerError, "failed to stop consuming", err, nil)
+		httputils.WriteResponse(
+			w,
+			http.StatusInternalServerError,
+			"failed to stop consuming",
+			err,
+			nil,
+		)
 		return
 	}
 
@@ -145,7 +163,13 @@ func (h *Handler) RemoveConsumer(w http.ResponseWriter, r *http.Request) {
 
 	if req.ConsumerID == "" {
 		slog.Error("consumer_id is required")
-		httputils.WriteResponse(w, http.StatusBadRequest, "bad request", errors.New("consumer_id is required"), nil)
+		httputils.WriteResponse(
+			w,
+			http.StatusBadRequest,
+			"bad request",
+			errors.New("consumer_id is required"),
+			nil,
+		)
 		return
 	}
 
@@ -153,7 +177,13 @@ func (h *Handler) RemoveConsumer(w http.ResponseWriter, r *http.Request) {
 
 	if err := h.consumerService.RemoveConsumer(r.Context(), req.ConsumerID); err != nil {
 		slog.Error("failed to remove consumer", "consumer_id", req.ConsumerID, "error", err)
-		httputils.WriteResponse(w, http.StatusInternalServerError, "failed to remove consumer", err, nil)
+		httputils.WriteResponse(
+			w,
+			http.StatusInternalServerError,
+			"failed to remove consumer",
+			err,
+			nil,
+		)
 		return
 	}
 
@@ -196,8 +226,20 @@ func (h *Handler) GetConsumerStatus(w http.ResponseWriter, r *http.Request) {
 		CreatedAt:  status.CreatedAt.Format("2006-01-02T15:04:05Z07:00"),
 	}
 
-	slog.Info("consumer status retrieved", "consumer_id", consumerID, "is_running", status.IsRunning)
-	httputils.WriteResponse(w, http.StatusOK, "consumer status retrieved successfully", nil, response)
+	slog.Info(
+		"consumer status retrieved",
+		"consumer_id",
+		consumerID,
+		"is_running",
+		status.IsRunning,
+	)
+	httputils.WriteResponse(
+		w,
+		http.StatusOK,
+		"consumer status retrieved successfully",
+		nil,
+		response,
+	)
 }
 
 // GetActiveConsumers godoc
@@ -219,5 +261,11 @@ func (h *Handler) GetActiveConsumers(w http.ResponseWriter, r *http.Request) {
 	}
 
 	slog.Info("active consumers retrieved", "count", len(consumerIDs))
-	httputils.WriteResponse(w, http.StatusOK, "active consumers retrieved successfully", nil, response)
+	httputils.WriteResponse(
+		w,
+		http.StatusOK,
+		"active consumers retrieved successfully",
+		nil,
+		response,
+	)
 }
