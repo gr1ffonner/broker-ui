@@ -8,8 +8,10 @@ import (
 	"sync"
 	"time"
 
-	consumer "broker-ui/internal/consumers/rabbitmq"
+	natsConsumer "broker-ui/internal/consumers/nats"
+	rabbitmqConsumer "broker-ui/internal/consumers/rabbitmq"
 	consumerModels "broker-ui/internal/models/consumer"
+	natsBroker "broker-ui/pkg/broker/nats"
 	rabbitmqBroker "broker-ui/pkg/broker/rabbitmq"
 
 	"github.com/google/uuid"
@@ -19,7 +21,7 @@ type ConsumerService struct {
 	mu sync.RWMutex
 
 	rabbitmqClient *rabbitmqBroker.RabbitMQClient
-	natsClient     NATSClient
+	natsClient     *natsBroker.NATSClient
 	kafkaClient    KafkaClient
 	// Map of consumer ID -> consumer instance
 	consumers map[string]*ConsumerInstance
@@ -35,7 +37,7 @@ type ConsumerInstance struct {
 	CreatedAt  time.Time
 }
 
-func NewConsumerService(rabbitmqClient *rabbitmqBroker.RabbitMQClient, natsClient NATSClient, kafkaClient KafkaClient) *ConsumerService {
+func NewConsumerService(rabbitmqClient *rabbitmqBroker.RabbitMQClient, natsClient *natsBroker.NATSClient, kafkaClient KafkaClient) *ConsumerService {
 	return &ConsumerService{
 		consumers:      make(map[string]*ConsumerInstance),
 		rabbitmqClient: rabbitmqClient,
@@ -66,18 +68,17 @@ func (s *ConsumerService) CreateConsumer(ctx context.Context, req consumerModels
 		slog.Error("kafka client not implemented", "id", consumerID)
 		return "", errors.New("kafka client not implemented")
 	case "rabbitmq":
-		cnmsr := consumer.NewConsumer(req.RabbitMQConfig.Exchange,
+		cnmsr := rabbitmqConsumer.NewConsumer(req.RabbitMQConfig.Exchange,
 			req.RabbitMQConfig.QueueName,
 			req.RabbitMQConfig.RoutingKey,
 			req.RabbitMQConfig.IsDLQNeeded)
 		client, err = rabbitmqBroker.NewConsumer(s.rabbitmqClient, cnmsr.Config, cnmsr.ProcessMessage)
 	case "nats":
-		// if s.natsClient == nil {
-		// 	return "", errors.New("nats client not configured")
-		// }
-		// client, err = s.natsClient.CreateConsumer(ctx, req.NATSConfig)
-		slog.Error("nats client not implemented", "id", consumerID)
-		return "", errors.New("nats client not implemented")
+		client = natsConsumer.NewConsumer(
+			s.natsClient,
+			req.NATSConfig.Subject,
+			nil,
+		)
 	default:
 		slog.Error("unsupported broker type", "broker", req.Broker, "id", consumerID)
 		return "", fmt.Errorf("unsupported broker type: %s", req.Broker)
@@ -256,10 +257,6 @@ type ConsumerClient interface {
 	Close() error
 	StartConsuming(ctx context.Context) error
 	StopConsuming() error
-}
-
-type NATSClient interface {
-	Close()
 }
 
 type KafkaClient interface {
