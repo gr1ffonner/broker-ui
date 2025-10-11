@@ -17,7 +17,9 @@ type RabbitMQConfig struct {
 }
 
 type KafkaConfig struct {
-	Topic string `json:"topic"`
+	Topic         string   `json:"topic"`
+	Brokers       []string `json:"brokers"`
+	ConsumerGroup string   `json:"consumer_group"`
 }
 
 type NATSConfig struct {
@@ -68,6 +70,12 @@ func (r *CreateConsumerRequest) Validate() error {
 	case "kafka":
 		if r.KafkaConfig.Topic == "" {
 			return fmt.Errorf("topic is required for kafka")
+		}
+		if r.KafkaConfig.Brokers == nil {
+			return fmt.Errorf("brokers is required for kafka")
+		}
+		if r.KafkaConfig.ConsumerGroup == "" {
+			return fmt.Errorf("consumer_group is required for kafka")
 		}
 	case "nats":
 		if r.NATSConfig.Subject == "" {

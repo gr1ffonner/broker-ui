@@ -2,12 +2,12 @@ package consumer
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"sync"
 	"time"
 
+	kafkaConsumer "broker-ui/internal/consumers/kafka"
 	natsConsumer "broker-ui/internal/consumers/nats"
 	rabbitmqConsumer "broker-ui/internal/consumers/rabbitmq"
 	consumerModels "broker-ui/internal/models/consumer"
@@ -15,6 +15,12 @@ import (
 	rabbitmqBroker "broker-ui/pkg/broker/rabbitmq"
 
 	"github.com/google/uuid"
+)
+
+const (
+	KafkaBrokerType    = "kafka"
+	RabbitMQBrokerType = "rabbitmq"
+	NATSBrokerType     = "nats"
 )
 
 type ConsumerService struct {
@@ -61,12 +67,11 @@ func (s *ConsumerService) CreateConsumer(ctx context.Context, req consumerModels
 	// Create consumer based on broker type
 	switch req.Broker {
 	case "kafka":
-		// if s.kafkaClient == nil {
-		// 	return "", errors.New("kafka client not configured")
-		// }
-		// client, err = s.kafkaClient.CreateConsumer(ctx, req.KafkaConfig)
-		slog.Error("kafka client not implemented", "id", consumerID)
-		return "", errors.New("kafka client not implemented")
+		client = kafkaConsumer.NewConsumer(
+			req.KafkaConfig.Topic,
+			req.KafkaConfig.ConsumerGroup,
+			req.KafkaConfig.Brokers,
+		)
 	case "rabbitmq":
 		cnmsr := rabbitmqConsumer.NewConsumer(req.RabbitMQConfig.Exchange,
 			req.RabbitMQConfig.QueueName,
@@ -168,10 +173,12 @@ func (s *ConsumerService) StopConsuming(ctx context.Context, consumerID string) 
 		consumer.CancelFunc()
 	}
 
-	slog.Debug("calling client StopConsuming", "id", consumerID, "broker", consumer.BrokerType)
-	// Call StopConsuming
-	if err := consumer.Client.StopConsuming(); err != nil {
-		slog.Warn("error stopping consumer client", "id", consumerID, "broker", consumer.BrokerType, "error", err)
+	if consumer.BrokerType != KafkaBrokerType {
+		slog.Debug("calling client StopConsuming", "id", consumerID, "broker", consumer.BrokerType)
+		// Call StopConsuming
+		if err := consumer.Client.StopConsuming(); err != nil {
+			slog.Warn("error stopping consumer client", "id", consumerID, "broker", consumer.BrokerType, "error", err)
+		}
 	}
 
 	consumer.IsRunning = false

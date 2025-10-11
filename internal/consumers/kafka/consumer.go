@@ -8,19 +8,13 @@ import (
 	"github.com/segmentio/kafka-go"
 )
 
-var (
-	topic         = "test"
-	brokers       = []string{"localhost:9093"}
-	consumerGroup = "test"
-)
-
 type Consumer struct {
 	Reader        *kafka.Reader
 	topic         string
 	consumerGroup string
 }
 
-func NewConsumer(ctx context.Context) *Consumer {
+func NewConsumer(topic, consumerGroup string, brokers []string) *Consumer {
 	slog.Info("creating Kafka consumer", "topic", topic, "consumerGroup", consumerGroup)
 	return &Consumer{
 		Reader: kafka.NewReader(kafka.ReaderConfig{
@@ -101,4 +95,11 @@ func (c *Consumer) processMessage(message kafka.Message) {
 
 func (c *Consumer) Close() error {
 	return c.Reader.Close()
+}
+
+// StopConsuming is a no-op for Kafka because consumption is controlled via context.
+// The service cancels the context to stop the loop; we keep the reader open so
+// the consumer can be started again without recreating the reader.
+func (c *Consumer) StopConsuming() error {
+	return nil
 }
