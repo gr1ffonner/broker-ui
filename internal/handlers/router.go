@@ -40,6 +40,14 @@ func InitRouter(h *Handler) *mux.Router {
 	}
 
 	// Consumer
+	{
+		router.HandleFunc("/api/v1/consumer/create-consumer", h.CreateConsumer).Methods(http.MethodPost)
+		router.HandleFunc("/api/v1/consumer/start-consuming", h.StartConsuming).Methods(http.MethodPost)
+		router.HandleFunc("/api/v1/consumer/stop-consuming", h.StopConsuming).Methods(http.MethodPost)
+		router.HandleFunc("/api/v1/consumer/remove-consumer", h.RemoveConsumer).Methods(http.MethodPost)
+		router.HandleFunc("/api/v1/consumer/get-consumer-status", h.GetConsumerStatus).Methods(http.MethodGet)
+		router.HandleFunc("/api/v1/consumer/get-active-consumers", h.GetActiveConsumers).Methods(http.MethodGet)
+	}
 
 	return router
 }

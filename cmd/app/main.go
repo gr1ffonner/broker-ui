@@ -6,6 +6,7 @@ import (
 	kafkaProducer "broker-ui/internal/producers/kafka"
 	rabbitmqProducer "broker-ui/internal/producers/rabbitmq"
 	"broker-ui/internal/services/connection"
+	"broker-ui/internal/services/consumer"
 	"broker-ui/internal/services/producer"
 	kafkaBroker "broker-ui/pkg/broker/kafka/broker"
 	natsBroker "broker-ui/pkg/broker/nats"
@@ -84,9 +85,10 @@ func main() {
 
 	connectionService := connection.NewConnectionService(natsClient, rabbitmqClient, kafkaClient)
 	producerService := producer.NewProducerService(natsClient, rabbitmqProducer, kafkaProducer)
+	consumerService := consumer.NewConsumerService(rabbitmqClient, natsClient, kafkaClient)
 
 	// Initialize handlers
-	handler := handlers.NewHandler(connectionService, producerService)
+	handler := handlers.NewHandler(connectionService, producerService, consumerService)
 
 	// Create unified server first to get metrics
 	srv, err := server.NewServer(cfg, nil)

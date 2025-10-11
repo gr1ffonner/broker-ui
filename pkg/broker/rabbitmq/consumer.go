@@ -114,6 +114,24 @@ func (c *Consumer) StopConsuming() error {
 	return nil
 }
 
+func (c *Consumer) Close() error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
+	if c.stopped {
+		return nil // Already stopped
+	}
+	c.stopped = true
+
+	close(c.stopCh)
+	c.wg.Wait()
+
+	if c.ch != nil {
+		return c.ch.Close()
+	}
+	return nil
+}
+
 // setupQueue declares exchange, queue and binds them
 func (c *Consumer) setupQueue() error {
 	// Declare exchange
