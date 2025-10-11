@@ -59,7 +59,6 @@ func (s *ConsumerService) CreateConsumer(ctx context.Context, req consumerModels
 	// Create consumer based on broker type
 	switch req.Broker {
 	case "kafka":
-		slog.Debug("attempting to create kafka consumer", "id", consumerID, "topic", req.KafkaConfig.Topic)
 		// if s.kafkaClient == nil {
 		// 	return "", errors.New("kafka client not configured")
 		// }
@@ -67,19 +66,12 @@ func (s *ConsumerService) CreateConsumer(ctx context.Context, req consumerModels
 		slog.Error("kafka client not implemented", "id", consumerID)
 		return "", errors.New("kafka client not implemented")
 	case "rabbitmq":
-		slog.Debug("attempting to create rabbitmq consumer",
-			"id", consumerID,
-			"exchange", req.RabbitMQConfig.Exchange,
-			"queue", req.RabbitMQConfig.QueueName,
-			"routing_key", req.RabbitMQConfig.RoutingKey,
-			"dlq_needed", req.RabbitMQConfig.IsDLQNeeded)
 		cnmsr := consumer.NewConsumer(req.RabbitMQConfig.Exchange,
 			req.RabbitMQConfig.QueueName,
 			req.RabbitMQConfig.RoutingKey,
 			req.RabbitMQConfig.IsDLQNeeded)
 		client, err = rabbitmqBroker.NewConsumer(s.rabbitmqClient, cnmsr.Config, cnmsr.ProcessMessage)
 	case "nats":
-		slog.Debug("attempting to create nats consumer", "id", consumerID, "subject", req.NATSConfig.Subject)
 		// if s.natsClient == nil {
 		// 	return "", errors.New("nats client not configured")
 		// }

@@ -1,42 +1,39 @@
-APP_DIR= ./cmd/app
+# Apps paths
+APP_PATH= ./cmd/app/main.go
+
+# General settings
+.DEFAULT_GOAL := help
+COMPOSE_COMMAND = COMPOSE_PROJECT_NAME=broker-ui docker compose -f docker-compose.yaml
+
+# No pre-install needed for these
+SWAGGER    = go run github.com/swaggo/swag/cmd/swag@v1.16.3
+LINTER     = go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 
 # Run application with PostgreSQL
 run:
-	@export $$(grep -v '^#' .env | xargs) >/dev/null 2>&1; \
-	go run $(APP_DIR)/main.go
+	@set -a; . ./.env; set +a; go run $(APP_PATH)
 
 # Start all services
 up:
-	COMPOSE_PROJECT_NAME=go-platform docker compose -f docker-compose.yml --profile=test --env-file=.env-docker up -d --build
+	$(COMPOSE_COMMAND) --env-file=.env-docker --profile=test up -d --build 
 
 # Start only infrastructure
 up-dev:
-	COMPOSE_PROJECT_NAME=go-platform docker compose -f docker-compose.yml --env-file=.env up -d 
+	$(COMPOSE_COMMAND) --env-file=.env up -d --build
 
 # Stop all services
 down:
-	COMPOSE_PROJECT_NAME=go-platform docker compose -f docker-compose.yml --env-file=.env down --remove-orphans
+	$(COMPOSE_COMMAND) --env-file=.env down --remove-orphans
 
-# Stop and remove volumes
-down-v:
-	COMPOSE_PROJECT_NAME=go-platform docker compose -f docker-compose.yml --env-file=.env down -v --remove-orphans
-
-# Run all tests
 test:
 	@echo "Running all tests..."
-	go test ./... -v
+	go test -race -covermode=atomic ./...
 
-# Run tests with verbose output and coverage
-test-verbose:
-	@echo "Running tests with verbose output and coverage..."
-	go test ./... -v -cover
+gen-swagger: 
+	$(SWAGGER) fmt && $(SWAGGER) init --pdl=1 -g $(APP_PATH) -o api
 
-# Swagger documentation
-check-swagger: 
-	@command -v which swag >/dev/null 2>&1 || { \
-		echo "swaggo not found, installing..."; \
-		go install github.com/swaggo/swag/cmd/swag@latest; \
-	}
+lint:
+	$(LINTER) run 
 
-swagger-init: check-swagger 
-	swag fmt && swag init --pdl=1 -g cmd/app/main.go -o api/
+lint-verbose:
+	$(LINTER) run -v
