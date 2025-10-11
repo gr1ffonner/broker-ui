@@ -1,3 +1,70 @@
+definitions:
+  broker-ui_internal_models_consumer.ActiveConsumersResponse:
+    properties:
+      consumer_ids:
+        items:
+          type: string
+        type: array
+      count:
+        type: integer
+    type: object
+  broker-ui_internal_models_consumer.ConsumerIDRequest:
+    properties:
+      consumer_id:
+        type: string
+    type: object
+  broker-ui_internal_models_consumer.ConsumerStatusResponse:
+    properties:
+      broker_type:
+        type: string
+      created_at:
+        type: string
+      id:
+        type: string
+      is_running:
+        type: boolean
+    type: object
+  broker-ui_internal_models_consumer.CreateConsumerRequest:
+    properties:
+      kafka_config:
+        $ref: '#/definitions/broker-ui_internal_models_consumer.KafkaConfig'
+      nats_config:
+        $ref: '#/definitions/broker-ui_internal_models_consumer.NATSConfig'
+      rabbitmq_config:
+        $ref: '#/definitions/broker-ui_internal_models_consumer.RabbitMQConfig'
+    type: object
+  broker-ui_internal_models_consumer.CreateConsumerResponse:
+    properties:
+      consumer_id:
+        type: string
+    type: object
+  broker-ui_internal_models_consumer.KafkaConfig:
+    properties:
+      brokers:
+        items:
+          type: string
+        type: array
+      consumer_group:
+        type: string
+      topic:
+        type: string
+    type: object
+  broker-ui_internal_models_consumer.NATSConfig:
+    properties:
+      subject:
+        type: string
+    type: object
+  broker-ui_internal_models_consumer.RabbitMQConfig:
+    properties:
+      exchange:
+        type: string
+      is_dlq_needed:
+        type: boolean
+      queue_name:
+        type: string
+      routing_key:
+        type: string
+    type: object
 info:
   contact: {}
   description: Go Platform API
@@ -26,6 +93,169 @@ paths:
       summary: Test connection
       tags:
       - Broker
+  /api/v1/consumer/create-consumer:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Broker type (kafka, rabbitmq, nats)
+        in: query
+        name: broker
+        required: true
+        type: string
+      - description: Consumer configuration
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/broker-ui_internal_models_consumer.CreateConsumerRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: consumer created successfully
+          schema:
+            $ref: '#/definitions/broker-ui_internal_models_consumer.CreateConsumerResponse'
+        "400":
+          description: broker is required or invalid request body
+          schema:
+            type: string
+        "500":
+          description: failed to create consumer
+          schema:
+            type: string
+      summary: Create consumer
+      tags:
+      - Consumer
+  /api/v1/consumer/get-active-consumers:
+    get:
+      consumes:
+      - application/json
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: list of active consumer IDs
+          schema:
+            $ref: '#/definitions/broker-ui_internal_models_consumer.ActiveConsumersResponse'
+      summary: Get all active consumer IDs
+      tags:
+      - Consumer
+  /api/v1/consumer/get-consumer-status:
+    get:
+      consumes:
+      - application/json
+      parameters:
+      - description: Consumer ID
+        in: query
+        name: consumer_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: consumer status
+          schema:
+            $ref: '#/definitions/broker-ui_internal_models_consumer.ConsumerStatusResponse'
+        "400":
+          description: consumer_id is required
+          schema:
+            type: string
+        "404":
+          description: consumer not found
+          schema:
+            type: string
+      summary: Get consumer status
+      tags:
+      - Consumer
+  /api/v1/consumer/remove-consumer:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Consumer ID
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/broker-ui_internal_models_consumer.ConsumerIDRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: consumer removed successfully
+          schema:
+            type: string
+        "400":
+          description: invalid request body
+          schema:
+            type: string
+        "500":
+          description: failed to remove consumer
+          schema:
+            type: string
+      summary: Remove consumer
+      tags:
+      - Consumer
+  /api/v1/consumer/start-consuming:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Consumer ID
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/broker-ui_internal_models_consumer.ConsumerIDRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: consumer started successfully
+          schema:
+            type: string
+        "400":
+          description: invalid request body
+          schema:
+            type: string
+        "500":
+          description: failed to start consumer
+          schema:
+            type: string
+      summary: Start consuming messages
+      tags:
+      - Consumer
+  /api/v1/consumer/stop-consuming:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Consumer ID
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/broker-ui_internal_models_consumer.ConsumerIDRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: consumer stopped successfully
+          schema:
+            type: string
+        "400":
+          description: invalid request body
+          schema:
+            type: string
+        "500":
+          description: failed to stop consumer
+          schema:
+            type: string
+      summary: Stop consuming messages
+      tags:
+      - Consumer
   /api/v1/producer/publish-message:
     post:
       consumes:

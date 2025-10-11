@@ -16,11 +16,11 @@ import (
 //	@Tags		Consumer
 //	@Accept		json
 //	@Produce	json
-//	@Param		broker	query		string							true	"Broker type (kafka, rabbitmq, nats)"
+//	@Param		broker	query		string									true	"Broker type (kafka, rabbitmq, nats)"
 //	@Param		request	body		consumerModels.CreateConsumerRequest	true	"Consumer configuration"
 //	@Success	200		{object}	consumerModels.CreateConsumerResponse	"consumer created successfully"
-//	@Failure	400		{string}	httputils.ErrorResponse				"broker is required or invalid request body"
-//	@Failure	500		{string}	httputils.ErrorResponse				"failed to create consumer"
+//	@Failure	400		{string}	httputils.ErrorResponse					"broker is required or invalid request body"
+//	@Failure	500		{string}	httputils.ErrorResponse					"failed to create consumer"
 //	@Router		/api/v1/consumer/create-consumer [post]
 func (h *Handler) CreateConsumer(w http.ResponseWriter, r *http.Request) {
 	broker := r.URL.Query().Get("broker")
@@ -197,10 +197,10 @@ func (h *Handler) RemoveConsumer(w http.ResponseWriter, r *http.Request) {
 //	@Tags		Consumer
 //	@Accept		json
 //	@Produce	json
-//	@Param		consumer_id	query		string								true	"Consumer ID"
+//	@Param		consumer_id	query		string									true	"Consumer ID"
 //	@Success	200			{object}	consumerModels.ConsumerStatusResponse	"consumer status"
-//	@Failure	400			{string}	httputils.ErrorResponse				"consumer_id is required"
-//	@Failure	404			{string}	httputils.ErrorResponse				"consumer not found"
+//	@Failure	400			{string}	httputils.ErrorResponse					"consumer_id is required"
+//	@Failure	404			{string}	httputils.ErrorResponse					"consumer not found"
 //	@Router		/api/v1/consumer/get-consumer-status [get]
 func (h *Handler) GetConsumerStatus(w http.ResponseWriter, r *http.Request) {
 	consumerID := r.URL.Query().Get("consumer_id")

@@ -49,6 +49,258 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/consumer/create-consumer": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Consumer"
+                ],
+                "summary": "Create consumer",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Broker type (kafka, rabbitmq, nats)",
+                        "name": "broker",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "description": "Consumer configuration",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/broker-ui_internal_models_consumer.CreateConsumerRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "consumer created successfully",
+                        "schema": {
+                            "$ref": "#/definitions/broker-ui_internal_models_consumer.CreateConsumerResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "broker is required or invalid request body",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "failed to create consumer",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/consumer/get-active-consumers": {
+            "get": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Consumer"
+                ],
+                "summary": "Get all active consumer IDs",
+                "responses": {
+                    "200": {
+                        "description": "list of active consumer IDs",
+                        "schema": {
+                            "$ref": "#/definitions/broker-ui_internal_models_consumer.ActiveConsumersResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/consumer/get-consumer-status": {
+            "get": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Consumer"
+                ],
+                "summary": "Get consumer status",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Consumer ID",
+                        "name": "consumer_id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "consumer status",
+                        "schema": {
+                            "$ref": "#/definitions/broker-ui_internal_models_consumer.ConsumerStatusResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "consumer_id is required",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "404": {
+                        "description": "consumer not found",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/consumer/remove-consumer": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Consumer"
+                ],
+                "summary": "Remove consumer",
+                "parameters": [
+                    {
+                        "description": "Consumer ID",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/broker-ui_internal_models_consumer.ConsumerIDRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "consumer removed successfully",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "invalid request body",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "failed to remove consumer",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/consumer/start-consuming": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Consumer"
+                ],
+                "summary": "Start consuming messages",
+                "parameters": [
+                    {
+                        "description": "Consumer ID",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/broker-ui_internal_models_consumer.ConsumerIDRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "consumer started successfully",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "invalid request body",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "failed to start consumer",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/consumer/stop-consuming": {
+            "post": {
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Consumer"
+                ],
+                "summary": "Stop consuming messages",
+                "parameters": [
+                    {
+                        "description": "Consumer ID",
+                        "name": "request",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/broker-ui_internal_models_consumer.ConsumerIDRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "consumer stopped successfully",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "400": {
+                        "description": "invalid request body",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "failed to stop consumer",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/producer/publish-message": {
             "post": {
                 "consumes": [
@@ -108,6 +360,111 @@ const docTemplate = `{
                             "type": "string"
                         }
                     }
+                }
+            }
+        }
+    },
+    "definitions": {
+        "broker-ui_internal_models_consumer.ActiveConsumersResponse": {
+            "type": "object",
+            "properties": {
+                "consumer_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "count": {
+                    "type": "integer"
+                }
+            }
+        },
+        "broker-ui_internal_models_consumer.ConsumerIDRequest": {
+            "type": "object",
+            "properties": {
+                "consumer_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "broker-ui_internal_models_consumer.ConsumerStatusResponse": {
+            "type": "object",
+            "properties": {
+                "broker_type": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "is_running": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "broker-ui_internal_models_consumer.CreateConsumerRequest": {
+            "type": "object",
+            "properties": {
+                "kafka_config": {
+                    "$ref": "#/definitions/broker-ui_internal_models_consumer.KafkaConfig"
+                },
+                "nats_config": {
+                    "$ref": "#/definitions/broker-ui_internal_models_consumer.NATSConfig"
+                },
+                "rabbitmq_config": {
+                    "$ref": "#/definitions/broker-ui_internal_models_consumer.RabbitMQConfig"
+                }
+            }
+        },
+        "broker-ui_internal_models_consumer.CreateConsumerResponse": {
+            "type": "object",
+            "properties": {
+                "consumer_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "broker-ui_internal_models_consumer.KafkaConfig": {
+            "type": "object",
+            "properties": {
+                "brokers": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "consumer_group": {
+                    "type": "string"
+                },
+                "topic": {
+                    "type": "string"
+                }
+            }
+        },
+        "broker-ui_internal_models_consumer.NATSConfig": {
+            "type": "object",
+            "properties": {
+                "subject": {
+                    "type": "string"
+                }
+            }
+        },
+        "broker-ui_internal_models_consumer.RabbitMQConfig": {
+            "type": "object",
+            "properties": {
+                "exchange": {
+                    "type": "string"
+                },
+                "is_dlq_needed": {
+                    "type": "boolean"
+                },
+                "queue_name": {
+                    "type": "string"
+                },
+                "routing_key": {
+                    "type": "string"
                 }
             }
         }
