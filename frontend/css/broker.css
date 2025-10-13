@@ -77,13 +77,19 @@
 
 .consumer-item {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
   padding: 8px 12px;
   margin: 5px 0;
   background: white;
   border-radius: 4px;
   border: 1px solid #e9ecef;
+}
+
+.consumer-buttons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .consumer-item:hover {
@@ -104,6 +110,22 @@
   border-radius: 3px;
   font-size: 0.8em;
   cursor: pointer;
+}
+
+/* Buttons within consumer items */
+.consumer-item .btn-status,
+.consumer-item .btn-remove {
+  background: #17a2b8;
+  color: white;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 3px;
+  font-size: 0.8em;
+  cursor: pointer;
+}
+
+.consumer-item .btn-remove {
+  background: #6c757d;
 }
 
 /* Producer form */

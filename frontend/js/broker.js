@@ -57,17 +57,11 @@ function initConsumerSection() {
   }
   
   // Consumer controls
-  $('btn-status')?.addEventListener('click', getConsumerStatus);
   $('btn-start')?.addEventListener('click', startConsumer);
   $('btn-stop')?.addEventListener('click', stopConsumer);
-  $('btn-remove')?.addEventListener('click', removeConsumer);
   
   // Refresh active consumers
   $('btn-refresh-active')?.addEventListener('click', loadActiveConsumers);
-  
-  // Stream controls
-  $('btn-stream-start')?.addEventListener('click', startStream);
-  $('btn-stream-stop')?.addEventListener('click', stopStream);
   
   // Broker form toggle
   $('broker')?.addEventListener('change', toggleBrokerForm);
@@ -131,7 +125,11 @@ async function loadActiveConsumers() {
       listEl.innerHTML = ids.map(id => `
         <div class="consumer-item">
           <span class="consumer-id">${id}</span>
-          <button class="use-button" data-id="${id}">Use</button>
+          <div class="consumer-buttons">
+            <button class="use-button" data-id="${id}">Use</button>
+            <button class="btn-status" data-id="${id}">Get Status</button>
+            <button class="btn-remove" data-id="${id}">Remove</button>
+          </div>
         </div>
       `).join('');
       
@@ -140,6 +138,21 @@ async function loadActiveConsumers() {
         btn.addEventListener('click', () => {
           $('consumer-id').value = btn.dataset.id;
           getConsumerStatus();
+        });
+      });
+      
+      // Add click handlers to get status buttons
+      listEl.querySelectorAll('.btn-status').forEach(btn => {
+        btn.addEventListener('click', () => {
+          $('consumer-id').value = btn.dataset.id;
+          getConsumerStatus();
+        });
+      });
+      
+      // Add click handlers to remove buttons
+      listEl.querySelectorAll('.btn-remove').forEach(btn => {
+        btn.addEventListener('click', () => {
+          removeSpecificConsumer(btn.dataset.id);
         });
       });
     } else {
@@ -178,6 +191,9 @@ async function startConsumer() {
     showToast(message, 'ok');
     await getConsumerStatus();
     await loadActiveConsumers();
+    
+    // Start streaming messages
+    startMessageStream(id);
   } catch (error) {
     showToast(error.message, 'err');
   }
@@ -193,6 +209,9 @@ async function stopConsumer() {
     showToast(message, 'ok');
     await getConsumerStatus();
     await loadActiveConsumers();
+    
+    // Stop streaming messages
+    stopMessageStream();
   } catch (error) {
     showToast(error.message, 'err');
   }
@@ -202,6 +221,17 @@ async function removeConsumer() {
   const id = $('consumer-id').value.trim();
   if (!id) return showToast('Set consumer_id', 'err');
   
+  try {
+    const result = await api.removeConsumer(id);
+    const message = result?.status || 'consumer removed successfully';
+    showToast(message, 'ok');
+    await loadActiveConsumers();
+  } catch (error) {
+    showToast(error.message, 'err');
+  }
+}
+
+async function removeSpecificConsumer(id) {
   try {
     const result = await api.removeConsumer(id);
     const message = result?.status || 'consumer removed successfully';
@@ -255,13 +285,34 @@ function toggleProducerForm() {
   $('pub-form-rabbitmq').style.display = broker === 'rabbitmq' ? '' : 'none';
 }
 
-// Stream functionality (placeholder for now)
-function startStream() {
-  const id = $('consumer-id').value.trim();
-  if (!id) return showToast('Set consumer_id', 'err');
-  showToast('Stream started (placeholder)', 'ok');
+// Message streaming functionality
+let messageStreamInterval = null;
+
+function startMessageStream(consumerId) {
+  stopMessageStream(); // Stop any existing stream
+  
+  const messagesEl = $('messages');
+  messagesEl.textContent = 'Starting message stream...';
+  
+  // For now, this is a placeholder - you'll need to implement actual message streaming
+  // This could be WebSocket connection, Server-Sent Events, or polling
+  messageStreamInterval = setInterval(() => {
+    // Placeholder: simulate receiving messages
+    const timestamp = new Date().toISOString();
+    messagesEl.textContent += `\n[${timestamp}] Message received from consumer ${consumerId}`;
+  }, 2000);
+  
+  console.log('[BROKER] 📡 Message stream started for consumer:', consumerId);
 }
 
-function stopStream() {
-  showToast('Stream stopped (placeholder)', 'ok');
+function stopMessageStream() {
+  if (messageStreamInterval) {
+    clearInterval(messageStreamInterval);
+    messageStreamInterval = null;
+    
+    const messagesEl = $('messages');
+    messagesEl.textContent += '\n\n--- Message stream stopped ---';
+    
+    console.log('[BROKER] 📡 Message stream stopped');
+  }
 }
