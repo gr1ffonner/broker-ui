@@ -14,7 +14,7 @@ type Broker struct {
 }
 
 // NewBroker creates a new broker
-func NewBroker(brokers []string) *Broker {
+func NewBroker(brokers []string) (*Broker, error) {
 	b := &Broker{
 		brokers: brokers,
 		conn:    nil,
@@ -24,11 +24,10 @@ func NewBroker(brokers []string) *Broker {
 	conn, err := kafka.Dial("tcp", brokers[0])
 	if err != nil {
 		slog.Warn("Failed to establish initial connection", "error", err)
-	} else {
-		b.conn = conn
+		return nil, fmt.Errorf("failed to establish initial connection: %w", err)
 	}
-
-	return b
+	b.conn = conn
+	return b, nil
 }
 
 // ensureTopicExists creates a topic if it doesn't exist

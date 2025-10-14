@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"broker-ui/pkg/config"
+
 	"github.com/nats-io/nats.go"
 )
 
@@ -24,7 +25,7 @@ func NewNATS(ctx context.Context, cfg config.NATSConfig) (*NATSClient, error) {
 		nats.ReconnectJitter(100*time.Millisecond, 1*time.Second),
 	}
 
-	conn, err := nats.Connect(cfg.URL, opts...)
+	conn, err := nats.Connect(cfg.DSN, opts...)
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect to NATS: %w", err)
 	}
@@ -122,8 +123,9 @@ func (n *NATSClient) TestConnection(dsn string) error {
 	return nil
 }
 
-func (n *NATSClient) Close() {
+func (n *NATSClient) Close() error {
 	if n.conn != nil {
 		n.conn.Close()
 	}
+	return nil
 }

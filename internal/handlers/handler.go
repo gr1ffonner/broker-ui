@@ -3,19 +3,20 @@ package handlers
 import (
 	"context"
 
+	models "broker-ui/internal/models/broker"
 	consumerModels "broker-ui/internal/models/consumer"
 	producerModels "broker-ui/internal/models/producer"
 	consumerService "broker-ui/internal/services/consumer"
 )
 
 type Handler struct {
-	connectionService ConnectionService
-	producerService   ProducerService
-	consumerService   ConsumerService
+	brokerService BrokerService
 }
 
-type ConnectionService interface {
-	TestConnection(broker string, dsn string) error
+type BrokerService interface {
+	CreateBroker(ctx context.Context, req models.CreateBrokerRequest) (string, error)
+	RemoveBroker(ctx context.Context, req models.RemoveBrokerRequest) error
+	GetActiveBrokers(ctx context.Context) ([]Broker, error)
 }
 
 type ProducerService interface {
@@ -35,13 +36,10 @@ type ConsumerService interface {
 }
 
 func NewHandler(
-	connectionService ConnectionService,
-	producerService ProducerService,
-	consumerService ConsumerService,
+	brokerService BrokerService,
+
 ) *Handler {
 	return &Handler{
-		connectionService: connectionService,
-		producerService:   producerService,
-		consumerService:   consumerService,
+		brokerService: brokerService,
 	}
 }

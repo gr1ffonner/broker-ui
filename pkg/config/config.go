@@ -21,7 +21,7 @@ type Logger struct {
 }
 
 type NATSConfig struct {
-	URL        string `env:"NATS_URL"         env-default:"nats://localhost:4222"`
+	DSN        string `env:"NATS_DSN"         env-default:"nats://localhost:4222"`
 	ClientName string `env:"NATS_CLIENT_NAME" env-default:"nats-platform"`
 }
 

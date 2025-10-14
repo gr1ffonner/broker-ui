@@ -4,33 +4,143 @@
     <meta charset="utf-8" />
     <title>Broker UI</title>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    
-    <!-- CSS -->
-    <link rel="stylesheet" href="css/main.css">
-    <link rel="stylesheet" href="css/home.css">
-    <link rel="stylesheet" href="css/connection.css">
-    <link rel="stylesheet" href="css/broker.css">
+    <link rel="stylesheet" href="styles.css">
   </head>
   <body>
+    <!-- Broker Selection Modal -->
+    <div id="broker-modal" class="broker-modal">
+      <div class="broker-modal-content">
+        <h2>Select Broker</h2>
+        
+        <div class="broker-form">
+          <div class="form-group">
+            <label for="broker-type">Broker Type:</label>
+            <select id="broker-type">
+              <option value="">Select broker...</option>
+              <option value="rabbitmq">RabbitMQ</option>
+              <option value="kafka">Kafka</option>
+              <option value="nats">NATS</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="broker-host">Host:</label>
+            <input id="broker-host" type="text" placeholder="localhost:5672" />
+          </div>
+          
+          <div id="broker-error" class="error-message" style="display: none;"></div>
+          
+          <div class="form-actions">
+            <button id="connect-broker" class="btn-primary">Connect</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Navigation Header -->
     <header class="app-header">
       <div class="header-content">
         <h1 class="app-title">Broker UI</h1>
-        <nav class="header-nav">
-          <button id="nav-home" class="nav-button">🏠 Home</button>
-          <button id="nav-connection" class="nav-button" style="display: none;">🔗 Connection</button>
-          <button id="nav-broker" class="nav-button" style="display: none;">📊 Broker</button>
-        </nav>
+        <button class="add-broker-btn" onclick="alert('Add broker functionality coming soon!')">
+          <span class="plus-icon">+</span>
+        </button>
       </div>
     </header>
 
-    <!-- Toast notifications -->
-    <div id="toast"></div>
-    
-    <!-- Screen container -->
-    <div id="app"></div>
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Consumer Section -->
+      <div class="dashboard-section consumer-section">
+        <h2>Consumer</h2>
+        
+        <!-- Create Consumer -->
+        <div class="card">
+          <h3>Create Consumer</h3>
 
-    <!-- JavaScript -->
-    <script type="module" src="js/main.js"></script>
+          <div id="form-kafka">
+            <div class="row"><input id="kafka-brokers" placeholder="brokers (comma, e.g., localhost:9093)" /></div>
+            <div class="row"><input id="kafka-group" placeholder="consumer group" /></div>
+            <div class="row"><input id="kafka-topic" placeholder="topic" /></div>
+          </div>
+
+          <div id="form-rabbitmq" style="display:none">
+            <div class="row"><input id="rmq-exchange" placeholder="exchange" /></div>
+            <div class="row"><input id="rmq-routing" placeholder="routing key" /></div>
+            <div class="row"><input id="rmq-queue" placeholder="queue name" /></div>
+            <div class="row">
+              <label><input type="checkbox" id="rmq-dlq" /> DLQ needed</label>
+            </div>
+          </div>
+
+          <div id="form-nats" style="display:none">
+            <div class="row"><input id="nats-subject" placeholder="subject (e.g., test)" /></div>
+          </div>
+
+          <div class="row">
+            <button id="btn-create">Create Consumer</button>
+          </div>
+        </div>
+
+        <!-- Active Consumers -->
+        <div class="card">
+          <h3>Active Consumers</h3>
+          <div class="row">
+            <button id="btn-refresh-active">Refresh List</button>
+          </div>
+          <div id="active-list" class="consumer-list">Click refresh to load</div>
+        </div>
+
+        <!-- Consumer Controls -->
+        <div class="card">
+          <h3>Consumer Controls</h3>
+          <div class="row">
+            <input id="consumer-id" placeholder="consumer_id" />
+          </div>
+          <div class="consumer-controls">
+            <button id="btn-start" class="btn-start">Start Consuming</button>
+            <button id="btn-stop" class="btn-stop">Stop Consuming</button>
+          </div>
+
+          <!-- Messages -->
+          <div class="messages-area">
+            <h4>Consumer Messages</h4>
+            <pre id="messages">Messages will show here when consuming...</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Producer Section -->
+      <div class="dashboard-section producer-section">
+        <h2>Producer</h2>
+        
+        <div class="card">
+          <h3>Publish Message</h3>
+          <div class="producer-form">
+            <div class="row">
+              <input id="pub-identifier" placeholder="identifier (e.g., test)" />
+            </div>
+            
+            <div id="pub-form-rabbitmq" style="display:none">
+              <div class="row"><input id="pub-routing-key" placeholder="routing key (e.g., test)" /></div>
+            </div>
+            
+            <div class="row">
+              <textarea id="pub-message" class="message-textarea" placeholder='message JSON (e.g., {"data": "Hello", "timestamp": "2025-01-11T10:00:00Z"})'></textarea>
+            </div>
+            
+            <div class="row">
+              <button id="btn-publish">Publish Message</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="app"></div>
+      <script type="module" src="main.js"></script>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <!-- Meta info will be added later -->
+    </footer>
   </body>
 </html>

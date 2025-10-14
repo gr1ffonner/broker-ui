@@ -49,5 +49,7 @@ consumers {
 
 
 # 2nd iteration refactoring
-
 create conn feature, now all brokers conns connected on startup
+handler to create client to broker
+handler to remove that client
+ui refactoring N pages per broker
