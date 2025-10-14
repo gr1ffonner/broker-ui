@@ -6,7 +6,6 @@ import (
 	kafkaBroker "broker-ui/pkg/broker/kafka/broker"
 	natsBroker "broker-ui/pkg/broker/nats"
 	rabbitmqBroker "broker-ui/pkg/broker/rabbitmq"
-	"broker-ui/pkg/config"
 	httputils "broker-ui/pkg/utils/http-utils"
 	"context"
 	"fmt"
@@ -46,7 +45,7 @@ func (s *BrokerService) CreateBroker(ctx context.Context, req models.CreateBroke
 	brokerID := uuid.New().String()
 	switch req.BrokerType {
 	case "nats":
-		client, err := natsBroker.NewNATS(ctx, config.NATSConfig{
+		client, err := natsBroker.NewNATS(ctx, natsBroker.NATSConfig{
 			DSN:        req.BrokerConfig.NatsConfig.DSN,
 			ClientName: req.BrokerConfig.NatsConfig.ClientName,
 		})

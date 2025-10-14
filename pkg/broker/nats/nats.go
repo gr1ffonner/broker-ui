@@ -7,16 +7,19 @@ import (
 	"log/slog"
 	"time"
 
-	"broker-ui/pkg/config"
-
 	"github.com/nats-io/nats.go"
 )
+
+type NATSConfig struct {
+	DSN        string
+	ClientName string
+}
 
 type NATSClient struct {
 	conn *nats.Conn
 }
 
-func NewNATS(ctx context.Context, cfg config.NATSConfig) (*NATSClient, error) {
+func NewNATS(ctx context.Context, cfg NATSConfig) (*NATSClient, error) {
 	opts := []nats.Option{
 		nats.Name(cfg.ClientName),
 		nats.Timeout(10 * time.Second),
