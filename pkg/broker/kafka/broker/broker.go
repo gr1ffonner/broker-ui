@@ -76,10 +76,18 @@ func (b *Broker) TestConnection(dsn string) error {
 	if err != nil {
 		slog.Warn("Failed to establish connection", "error", err)
 		return fmt.Errorf("failed to establish connection: %w", err)
-	} else {
-		b.conn = conn
 	}
 
+	// Test the connection by trying to get metadata
+	// This will fail if we're connected to a non-Kafka server
+	_, err = conn.ReadPartitions()
+	if err != nil {
+		conn.Close()
+		slog.Warn("Failed to validate Kafka connection - not a Kafka broker", "error", err)
+		return fmt.Errorf("failed to validate Kafka connection: %w", err)
+	}
+
+	b.conn = conn
 	slog.Info("kafka connection tested successfully")
 
 	return nil

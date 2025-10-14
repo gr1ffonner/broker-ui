@@ -1,6 +1,70 @@
 // Broker dashboard logic
 import { api, showToast, $ } from './api.js';
 
+// Notification System
+class NotificationManager {
+  constructor() {
+    this.container = document.getElementById('notification-container');
+    this.notifications = new Map();
+  }
+
+  show(type, title, message, duration = 5000) {
+    const id = Date.now().toString();
+    const notification = this.createNotification(id, type, title, message, duration);
+    
+    this.container.appendChild(notification);
+    this.notifications.set(id, notification);
+
+    // Auto remove after duration
+    setTimeout(() => {
+      this.remove(id);
+    }, duration);
+
+    return id;
+  }
+
+  createNotification(id, type, title, message, duration) {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.dataset.id = id;
+
+    const time = new Date().toLocaleTimeString();
+    
+    notification.innerHTML = `
+      <div class="notification-header">
+        <span class="notification-title">${title}</span>
+        <button class="notification-close" onclick="notificationManager.remove('${id}')">&times;</button>
+      </div>
+      <div class="notification-message">${message}</div>
+      <div class="notification-time">${time}</div>
+      <div class="notification-progress"></div>
+    `;
+
+    return notification;
+  }
+
+  remove(id) {
+    const notification = this.notifications.get(id);
+    if (notification) {
+      notification.classList.add('removing');
+      setTimeout(() => {
+        if (notification.parentNode) {
+          notification.parentNode.removeChild(notification);
+        }
+        this.notifications.delete(id);
+      }, 300);
+    }
+  }
+
+  clear() {
+    this.notifications.forEach((notification, id) => {
+      this.remove(id);
+    });
+  }
+}
+
+const notificationManager = new NotificationManager();
+
 let currentBroker = null;
 let currentDSN = null;
 
@@ -19,6 +83,9 @@ export function showBrokerScreen(broker, dsn) {
   
   // Update header
   document.getElementById('connected-broker').textContent = broker.toUpperCase();
+  
+  // Show connection success notification
+  notificationManager.show('success', 'Connected', `Successfully connected to ${broker.toUpperCase()}`, 5000);
   
   // Initialize broker-specific logic
   initBrokerScreen();
@@ -101,17 +168,22 @@ async function createConsumer() {
   }
   
   try {
+    notificationManager.show('info', 'Creating Consumer', `Creating ${broker.toUpperCase()} consumer...`, 3000);
+    
     const res = await api.createConsumer(broker, body);
     const id = res?.consumer_id || '';
     
     $('consumer-id').value = id;
     showToast(`Consumer created: ${id}`, 'ok');
     
+    notificationManager.show('success', 'Consumer Created', `Consumer connected successfully to ${broker.toUpperCase()}`, 5000);
+    
     await loadActiveConsumers();
-    await getConsumerStatus();
+    await getConsumerStatus(false); // Don't show notification, already shown above
     
   } catch (error) {
     showToast(error.message, 'err');
+    notificationManager.show('error', 'Consumer Creation Failed', `Failed to create ${broker.toUpperCase()} consumer: ${error.message}`, 7000);
   }
 }
 
@@ -137,7 +209,7 @@ async function loadActiveConsumers() {
       listEl.querySelectorAll('.use-button').forEach(btn => {
         btn.addEventListener('click', () => {
           $('consumer-id').value = btn.dataset.id;
-          getConsumerStatus();
+          getConsumerStatus(false); // Don't show notification for "Use" button
         });
       });
       
@@ -145,7 +217,7 @@ async function loadActiveConsumers() {
       listEl.querySelectorAll('.btn-status').forEach(btn => {
         btn.addEventListener('click', () => {
           $('consumer-id').value = btn.dataset.id;
-          getConsumerStatus();
+          getConsumerStatus(true); // Show notification for "Get Status" button
         });
       });
       
@@ -164,7 +236,7 @@ async function loadActiveConsumers() {
   }
 }
 
-async function getConsumerStatus() {
+async function getConsumerStatus(showNotification = false) {
   const id = $('consumer-id').value.trim();
   if (!id) {
     $('status').textContent = 'status: —';
@@ -173,11 +245,31 @@ async function getConsumerStatus() {
   
   try {
     const res = await api.consumerStatus(id);
-    $('status').textContent = `status: ${res?.is_running ? 'running' : 'stopped'} (${res?.broker_type || '-'})`;
+    const status = res?.is_running ? 'running' : 'stopped';
+    const brokerType = res?.broker_type || '-';
+    
+    $('status').textContent = `status: ${status} (${brokerType})`;
     $('status').className = res?.is_running ? 'ok' : 'muted';
+    
+    // Only show notification if explicitly requested (like from button click)
+    if (showNotification) {
+      const statusMessage = res?.is_running ? 
+        `Consumer ${id.substring(0, 8)} is running on ${brokerType.toUpperCase()}` :
+        `Consumer ${id.substring(0, 8)} is stopped on ${brokerType.toUpperCase()}`;
+      
+      notificationManager.show(
+        res?.is_running ? 'success' : 'info',
+        'Consumer Status',
+        statusMessage,
+        4000
+      );
+    }
   } catch (error) {
     $('status').textContent = error.message;
     $('status').className = 'err';
+    if (showNotification) {
+      notificationManager.show('error', 'Status Check Failed', `Failed to get consumer status: ${error.message}`, 5000);
+    }
   }
 }
 
@@ -186,16 +278,23 @@ async function startConsumer() {
   if (!id) return showToast('Set consumer_id', 'err');
   
   try {
+    notificationManager.show('info', 'Starting Consumer', `Starting consumer ${id.substring(0, 8)}...`, 3000);
+    
     const result = await api.startConsumer(id);
     const message = result?.status || 'consumer started successfully';
     showToast(message, 'ok');
-    await getConsumerStatus();
+    
+    notificationManager.show('success', 'Consumer Started', `Consumer ${id.substring(0, 8)} is now running`, 5000);
+    
+    // Update status without notification (already shown above)
+    await getConsumerStatus(false);
     await loadActiveConsumers();
     
     // Start streaming messages
     startMessageStream(id);
   } catch (error) {
     showToast(error.message, 'err');
+    notificationManager.show('error', 'Consumer Start Failed', `Failed to start consumer: ${error.message}`, 7000);
   }
 }
 
@@ -204,16 +303,23 @@ async function stopConsumer() {
   if (!id) return showToast('Set consumer_id', 'err');
   
   try {
+    notificationManager.show('warning', 'Stopping Consumer', `Stopping consumer ${id.substring(0, 8)}...`, 3000);
+    
     const result = await api.stopConsumer(id);
     const message = result?.status || 'consumer stopped successfully';
     showToast(message, 'ok');
-    await getConsumerStatus();
+    
+    notificationManager.show('info', 'Consumer Stopped', `Consumer ${id.substring(0, 8)} has been stopped`, 5000);
+    
+    // Update status without notification (already shown above)
+    await getConsumerStatus(false);
     await loadActiveConsumers();
     
     // Stop streaming messages
     stopMessageStream();
   } catch (error) {
     showToast(error.message, 'err');
+    notificationManager.show('error', 'Consumer Stop Failed', `Failed to stop consumer: ${error.message}`, 7000);
   }
 }
 
@@ -222,23 +328,44 @@ async function removeConsumer() {
   if (!id) return showToast('Set consumer_id', 'err');
   
   try {
+    notificationManager.show('warning', 'Removing Consumer', `Removing consumer ${id.substring(0, 8)}...`, 3000);
+    
     const result = await api.removeConsumer(id);
     const message = result?.status || 'consumer removed successfully';
     showToast(message, 'ok');
+    
+    notificationManager.show('info', 'Consumer Removed', `Consumer ${id.substring(0, 8)} has been removed`, 5000);
+    
     await loadActiveConsumers();
+    // Clear the consumer ID field after removal
+    $('consumer-id').value = '';
+    $('status').textContent = 'status: —';
   } catch (error) {
     showToast(error.message, 'err');
+    notificationManager.show('error', 'Consumer Removal Failed', `Failed to remove consumer: ${error.message}`, 7000);
   }
 }
 
 async function removeSpecificConsumer(id) {
   try {
+    notificationManager.show('warning', 'Removing Consumer', `Removing consumer ${id.substring(0, 8)}...`, 3000);
+    
     const result = await api.removeConsumer(id);
     const message = result?.status || 'consumer removed successfully';
     showToast(message, 'ok');
+    
+    notificationManager.show('info', 'Consumer Removed', `Consumer ${id.substring(0, 8)} has been removed`, 5000);
+    
     await loadActiveConsumers();
+    
+    // Clear the consumer ID field if it matches the removed consumer
+    if ($('consumer-id').value === id) {
+      $('consumer-id').value = '';
+      $('status').textContent = 'status: —';
+    }
   } catch (error) {
     showToast(error.message, 'err');
+    notificationManager.show('error', 'Consumer Removal Failed', `Failed to remove consumer: ${error.message}`, 7000);
   }
 }
 
@@ -265,11 +392,16 @@ async function publishMessage() {
   }
   
   try {
+    notificationManager.show('info', 'Publishing Message', `Publishing to ${broker.toUpperCase()}...`, 3000);
+    
     const result = await api.publishMessage(broker, body);
     const message = result?.status || 'message published successfully';
     showToast(message, 'ok');
+    
+    notificationManager.show('success', 'Message Published', `Message published successfully to ${broker.toUpperCase()}`, 5000);
   } catch (error) {
     showToast(error.message, 'err');
+    notificationManager.show('error', 'Publish Failed', `Failed to publish message: ${error.message}`, 7000);
   }
 }
 

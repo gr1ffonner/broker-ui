@@ -28,7 +28,11 @@ async function http(method, path, body, query) {
     log('HTTP RESP', method, url, res.status, parsed);
     
     if (!ok) {
-      throw new Error(typeof parsed === 'string' ? parsed : JSON.stringify(parsed));
+      // Create error with structured response data
+      const error = new Error(typeof parsed === 'string' ? parsed : parsed.message || 'Request failed');
+      error.status = res.status;
+      error.response = parsed;
+      throw error;
     }
     
     return parsed;

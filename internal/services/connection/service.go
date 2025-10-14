@@ -1,6 +1,7 @@
 package connection
 
 import (
+	httputils "broker-ui/pkg/utils/http-utils"
 	"fmt"
 	"log/slog"
 )
@@ -27,14 +28,25 @@ func (s *ConnectionService) TestConnection(broker string, dsn string) error {
 	slog.Info("testing connection for broker", "broker", broker)
 	switch broker {
 	case "nats":
-		return s.natsClient.TestConnection(dsn)
+		err := s.natsClient.TestConnection(dsn)
+		if err != nil {
+			return httputils.NewBadRequestError(err.Error())
+		}
 	case "rabbitmq":
-		return s.rabbitmqClient.TestConnection(dsn)
+		err := s.rabbitmqClient.TestConnection(dsn)
+		if err != nil {
+			return httputils.NewBadRequestError(err.Error())
+		}
 	case "kafka":
-		return s.kafkaClient.TestConnection(dsn)
+		err := s.kafkaClient.TestConnection(dsn)
+		if err != nil {
+			return httputils.NewBadRequestError(err.Error())
+		}
 	default:
 		return fmt.Errorf("unsupported broker: %s", broker)
 	}
+
+	return nil
 }
 
 type NATSClient interface {

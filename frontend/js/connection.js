@@ -106,7 +106,55 @@ async function testConnection() {
     
   } catch (error) {
     console.error('[CONNECTION] ❌ Test connection error:', error);
-    showToast(error.message, 'err');
+    
+    // Parse error message for better user experience
+    let userMessage = error.message;
+    const currentBroker = connectionState.broker || $('test-broker').value;
+    
+    // Check if we have structured error response
+    if (error.response && typeof error.response === 'object') {
+      const responseMessage = error.response.message || '';
+      const details = error.response.details || [];
+      
+      // Check for specific broker connection errors and provide human-readable messages
+      if (responseMessage.includes('failed to validate') || 
+          responseMessage.includes('multiple Read calls return no data or error') ||
+          responseMessage.includes('connection test failed')) {
+        
+        const examples = {
+          kafka: 'localhost:9093',
+          rabbitmq: 'amqp://guest:guest@localhost:5672/',
+          nats: 'localhost:4222'
+        };
+        
+        userMessage = `Invalid ${currentBroker.toUpperCase()} connection format. Please check your DSN (e.g., ${examples[currentBroker]})`;
+      } else if (responseMessage.includes('connection refused') || 
+                 responseMessage.includes('no such host')) {
+        userMessage = `Cannot connect to ${currentBroker.toUpperCase()} broker. Check if the service is running and the address is correct`;
+      } else if (responseMessage.includes('timeout')) {
+        userMessage = `Connection timeout. Check if the ${currentBroker.toUpperCase()} broker is accessible`;
+      } else if (responseMessage.includes('authentication') || responseMessage.includes('auth')) {
+        userMessage = `Authentication failed for ${currentBroker.toUpperCase()}. Check your credentials`;
+      } else if (responseMessage.includes('network') || responseMessage.includes('dial')) {
+        userMessage = `Network error connecting to ${currentBroker.toUpperCase()}. Check your network connection and broker address`;
+      }
+    } else {
+      // Fallback for non-structured errors
+      if (error.message.includes('failed to validate') || 
+          error.message.includes('multiple Read calls return no data or error') ||
+          error.message.includes('connection test failed')) {
+        
+        const examples = {
+          kafka: 'localhost:9093',
+          rabbitmq: 'amqp://guest:guest@localhost:5672/',
+          nats: 'localhost:4222'
+        };
+        
+        userMessage = `Invalid ${currentBroker.toUpperCase()} connection format. Please check your DSN (e.g., ${examples[currentBroker]})`;
+      }
+    }
+    
+    showToast(userMessage, 'err');
     connectionState.connected = false;
     updateConnectButton();
   } finally {
